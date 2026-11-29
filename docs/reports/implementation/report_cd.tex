@@ -1,4 +1,5 @@
 \documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -28,34 +29,34 @@
 \setlength{\parskip}{1pt plus 1pt}
 
 \title{SunSync: Proactive Daylight Control with\\Switchable Smart Film\\
-\large Team SunSync}
+\large Team SunSync\thanks{\textsuperscript{*}These authors contributed equally to this work.}}
 
 \author{
-\IEEEauthorblockN{\footnotesize 1\textsuperscript{st} Jiyeon Kim}
+\IEEEauthorblockN{\footnotesize 1\textsuperscript{st} Jiyeon Kim\textsuperscript{*}}
 \IEEEauthorblockA{\footnotesize\textit{Dept. of Information Systems}\\
 \footnotesize\textit{Hanyang University}\\
 \footnotesize Seoul, South Korea\\
 \footnotesize kjy8402@hanyang.ac.kr}
 \and
-\IEEEauthorblockN{\footnotesize 2\textsuperscript{nd} Daeun Lee}
+\IEEEauthorblockN{\footnotesize 2\textsuperscript{nd} Daeun Lee\textsuperscript{*}}
 \IEEEauthorblockA{\footnotesize\textit{Dept. of Information Systems}\\
 \footnotesize\textit{Hanyang University}\\
 \footnotesize Seoul, South Korea\\
 \footnotesize daeun4862@hanyang.ac.kr}
 \and
-\IEEEauthorblockN{\footnotesize 3\textsuperscript{rd} Dain Lee}
+\IEEEauthorblockN{\footnotesize 3\textsuperscript{rd} Dain Lee\textsuperscript{*}}
 \IEEEauthorblockA{\footnotesize\textit{Dept. of Information Systems}\\
 \footnotesize\textit{Hanyang University}\\
 \footnotesize Seoul, South Korea\\
 \footnotesize ldi0308@hanyang.ac.kr}
 \and
-\IEEEauthorblockN{\footnotesize 4\textsuperscript{th} Heegyeong Chung}
+\IEEEauthorblockN{\footnotesize 4\textsuperscript{th} Heegyeong Chung\textsuperscript{*}}
 \IEEEauthorblockA{\footnotesize\textit{Dept. of Information Systems}\\
 \footnotesize\textit{Hanyang University}\\
 \footnotesize Seoul, South Korea\\
 \footnotesize hgchung04@gmail.com}
 \and
-\IEEEauthorblockN{\footnotesize 5\textsuperscript{th} Misong Ha}
+\IEEEauthorblockN{\footnotesize 5\textsuperscript{th} Misong Ha\textsuperscript{*}}
 \IEEEauthorblockA{\footnotesize\textit{Dept. of Information Systems}\\
 \footnotesize\textit{Hanyang University}\\
 \footnotesize Seoul, South Korea\\
@@ -65,7 +66,7 @@
 \maketitle
 
 \begin{abstract}
-Libraries with large windows face a recurring trade-off: direct sunlight fades and weakens paper-based collections, yet closing blinds takes daylight away from the whole reading room. UV-filtering films reduce part of the damage, and dynamic glass can tint ahead of changing conditions, but neither decides shading based on where light-sensitive objects are located in the room. We propose SunSync, a system that predicts where direct sunlight will fall inside a space and makes opaque only the cells of a switchable smart film through which the light would reach a protected target, before it arrives. Users register a space and measure its furniture with a mobile application that recognizes a QR marker displayed on the window film, and then set protected areas and protection grades on the web or on the phone. A server calculates future sun positions, traces direct-sun paths from each protected surface through the window, and plans the state of each film cell. All other cells stay transparent, so the space keeps its daylight, and the plan is kept steady against short changes of the weather. Building on segmented PDLC and SPD films, the film is modeled as a grid of independently switchable cells and simulated in software. Although a library reading room is used as the main scenario, the same approach applies to museums, showrooms and homes.
+Libraries with large windows face a recurring trade-off: direct sunlight fades and weakens paper-based collections, yet closing blinds takes daylight away from the whole reading room. UV-filtering films reduce part of the damage, and dynamic glass can tint ahead of changing conditions, but neither decides shading based on where light-sensitive objects are located in the room. We propose SunSync, a system that predicts where direct sunlight will fall inside a space and makes opaque only the cells of a switchable smart film through which the light would reach a protected target, before it arrives. Users register a space and measure its furniture with a mobile application that recognizes an ArUco marker displayed on the window film, and then set protected areas and protection grades on the web or on the phone. A server calculates future sun positions, traces direct-sun paths from each protected surface through the window, and plans the state of each film cell. All other cells stay transparent, so the space keeps its daylight, and the plan is kept steady against short changes of the weather. Building on segmented PDLC and SPD films, the film is modeled as a grid of independently switchable cells and simulated in software. Although a library reading room is used as the main scenario, the same approach applies to museums, showrooms and homes.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -171,7 +172,7 @@ SunSync addresses these problems with three corresponding solutions.
 
 These solutions rely on switchable films that are commercially available. Polymer-dispersed liquid crystal (PDLC) film scatters light when unpowered and turns clear within about 10 to 150 ms when a voltage is applied \cite{gauzypdlc}. Suspended particle device (SPD) film absorbs light instead and can block up to 99\%, but it switches more slowly (up to about 3 seconds) and allows gradual tint control \cite{gauzypdlc,solarscreen}. Both are sold with zones, such as PDLC windows with segment control and SPD windows with five separately controlled segments \cite{gauzyces}, but since each segment needs its own electrical connection, current products remain at a few segments or strip patterns. SunSync assumes that this segmentation is extended to a grid of small cells, so that the shaded area for each target shrinks to the cells its sunlight passes through; in this project, a film module of 1 m $\times$ 1 m is divided into 10 $\times$ 10 cells of 10 cm, and a window is covered by one or more modules. The main scenario uses PDLC, whose opaque state spreads the direct beam into diffuse light so that no concentrated sun patch reaches the target; SPD can be used where the light itself must be reduced. Because such cell grids are not yet sold, the film is simulated in software in this project, and sunlight intensity is estimated under clear-sky conditions when weather forecasts are not used.
 
-In addition, SunSync supports these solutions with four further parts. The intensity of the sunlight comes from a weather forecast and from a short-term nowcast of a model that uses satellite data, and the plan is kept steady against short changes of the weather so that the film does not switch too often. A single photo of the room lets a vision model propose the furniture as a draft, which the marker measurement can refine. The decisions are sent to the film through a hub that keeps the state of every cell and can be replaced by a real controller.
+In addition, SunSync supports these solutions with four further parts. The intensity of the sunlight comes from a weather forecast, beside which a short-term nowcast of a model that uses satellite data runs in a shadow mode, and the plan is kept steady against short changes of the weather so that the film does not switch too often. A single photo of the room lets a vision model propose the furniture as a draft, which the marker measurement can refine. The decisions are sent to the film through a hub that keeps the state of every cell and can be replaced by a real controller.
 
 \gapsubsection
 \subsection{Research on Related Software}
@@ -212,8 +213,7 @@ SunSync builds on several existing products and technologies that control or ana
 \begin{itemize}
 \item \textit{MAR2.1 Space Information:} The user enters the building name, floor and space name. The location (latitude, longitude, time zone) is filled in from the position of the device and can be edited, and the user confirms the north direction.
 \item \textit{MAR2.2 Space Size:} The user enters the width, depth and height of the space in metres.
-\item \textit{MAR2.3 Zones:} A large space can be divided into several zones. Each zone is registered and measured separately, and zones can be added and deleted.
-\item \textit{MAR2.4 Window:} The user enters the size of the window, the wall that it is on, its distance from the end of the wall and the height of its lower edge. The film module on which the marker is displayed is selected with a preview of the film cells.
+\item \textit{MAR2.3 Window:} The user enters the size of the window, the wall that it is on, its distance from the end of the wall and the height of its lower edge. The film module on which the marker is displayed is selected with a preview of the film cells.
 \end{itemize}
 
 \subsubhead{MAR3. Marker-Based Measurement}
@@ -221,7 +221,7 @@ SunSync builds on several existing products and technologies that control or ana
 \item \textit{MAR3.1 Measurement Request:} A measurement starts from a request that is linked to the account. The request is made on the web or in the application, and the application lists the waiting requests. A link or a QR code can open a request directly.
 \item \textit{MAR3.2 Corner Capture:} The user enters the name and type of a piece of furniture and photographs the marker from each of its four corners in a guided order. The application checks blur and brightness on the device and asks for a retake with the reason. Several pieces of furniture can be measured one after another, and the values can also be entered directly. No video is recorded.
 \item \textit{MAR3.3 Transfer:} The measurement data are sent to the server, and the progress of the floor plan generation is displayed.
-\item \textit{MAR3.4 One-Photo Estimate:} As an alternative, the user takes one photo of the room in which the marker is visible, and the application proposes the furniture on the plan as a draft that the user can place directly or measure precisely with the marker.
+\item \textit{MAR3.4 One-Photo Estimate:} The user takes one photo of the room in which the marker is visible, and the application proposes the furniture on the plan as a draft that the user can place directly or measure precisely with the marker.
 \end{itemize}
 
 \subsubhead{MAR4. Floor Plan Check}
@@ -241,7 +241,7 @@ SunSync builds on several existing products and technologies that control or ana
 \noindent\hspace*{\parindent}Users sign in with the same account as in the mobile application. The web application lists the registered spaces by building, and the user can add, open or delete a space.
 
 \subsubhead{WAR2. Space Registration}
-\noindent\hspace*{\parindent}The user enters the same space information, size, zones and window as in MAR2. The web application creates a measurement request for the mobile application (MAR3.1); it has no camera input of its own.
+\noindent\hspace*{\parindent}The user enters the same space information, size and window as in MAR2. The web application creates a measurement request for the mobile application (MAR3.1); it has no camera input of its own.
 
 \subsubhead{WAR3. Floor Plan and Protected Area Editing}
 \begin{itemize}
@@ -253,7 +253,7 @@ SunSync builds on several existing products and technologies that control or ana
 
 \subsubhead{WAR4. Space Status}
 \begin{itemize}
-\item \textit{WAR4.1 Overview:} For each zone, the web application shows the floor plan with furniture, protected areas and the predicted exposure. It shows whether the intensity comes from a forecast or from the clear-sky value.
+\item \textit{WAR4.1 Overview:} For each space, the web application shows the floor plan with furniture, protected areas and the predicted exposure. It shows whether the intensity comes from a forecast or from the clear-sky value.
 \item \textit{WAR4.2 Shading Schedule:} It shows the time at which light toward each protected area is expected to be blocked, and the user can request a recalculation.
 \item \textit{WAR4.3 Film State:} The window is displayed as a grid of film cells, and the cells that are opaque at the selected time are highlighted.
 \item \textit{WAR4.4 Shading Hours:} The user sets the shading hours as in MAR5.4.
@@ -301,7 +301,7 @@ SunSync builds on several existing products and technologies that control or ana
 \subsubhead{FR-05. Film Control Interface}
 \noindent\hspace*{\parindent}The system must send its decisions to the film through a device interface. In this project the film is simulated in software as a grid of independently switchable cells.
 \begin{itemize}
-\item \textit{FR-05.1 Cell Commands:} Apply the planned state of each cell at the scheduled time, record every change, and return the state of the film at any requested time.
+\item \textit{FR-05.1 Cell Commands:} Apply the planned state of each cell for the requested time, record every change, and return the state of the film at any requested time.
 \item \textit{FR-05.2 Marker Display:} During measurement, display the ArUco marker of FR-03 on a fixed block of $6\times6$ film cells and restore the previous cell states afterward.
 \item \textit{FR-05.3 Replaceable Device:} Keep the interface independent of the film hardware and film type, such as PDLC or SPD, so that the simulated film can later be replaced by a real controller.
 \end{itemize}
@@ -309,13 +309,13 @@ SunSync builds on several existing products and technologies that control or ana
 \subsubhead{FR-06. Space Information Management}
 \noindent\hspace*{\parindent}The system must store each space as a versioned model in metres, in a coordinate frame where x points east, y points north and z points up, with the floor at $z = 0$.
 \begin{itemize}
-\item \textit{FR-06.1 Space Model:} Store the location, room size, zones, windows with their film cell layout, furniture as boxes with a furniture type, an optional floor level, and protected areas as rectangles of four vertices with their grades; sample points are generated by FR-01 and are not stored.
+\item \textit{FR-06.1 Space Model:} Store the location, room size, windows with their film cell layout, furniture as boxes with a furniture type, an optional floor level, and protected areas as rectangles of four vertices with their grades; sample points are generated by FR-01 and are not stored.
 \item \textit{FR-06.2 Window Specification:} Store the window size and position entered by the user, together with the block of film cells on which the marker is displayed (start row and column, number of rows and columns); the physical size of the marker follows from the cell size.
 \item \textit{FR-06.3 Measurement Records:} Record whether each value was entered manually or measured with the marker, with the time of the measurement.
 \item \textit{FR-06.4 Validation and Versioning:} Reject invalid geometry with an explanation, increase the version on every update, and prevent two users from overwriting each other's changes.
 \item \textit{FR-06.5 Synchronization:} Provide the same space data to the mobile and web applications.
 \item \textit{FR-06.6 Protection Grades:} Each protected area has one of four grades. Grade A requires every geometric direct-sun path to the surface to pass through an opaque cell, even when the predicted intensity is low or unknown. Grades B and C limit the direct sunlight intensity on the surface to a low and a higher configurable value (30 and 70 W/m$^2$ in the demonstration). Grade D gives priority to daylight and makes no shading request.
-\item \textit{FR-06.7 Furniture Overlap:} Reject a space in which two pieces of furniture of the same zone overlap in 3D, with an explanation.
+\item \textit{FR-06.7 Furniture Overlap:} Reject a space in which two pieces of furniture of the same space overlap in 3D, with an explanation.
 \end{itemize}
 
 \gapsubsection
@@ -327,7 +327,7 @@ SunSync builds on several existing products and technologies that control or ana
 
 \subsubhead{NFR2. Performance and Usability}
 \begin{itemize}
-\item \textit{NFR2.1 Bounded Calculation:} A request that exceeds the limits of the calculation (at most 1,441 time steps and 10,000 sample points) must be rejected before the calculation starts, so that the screens remain responsive.
+\item \textit{NFR2.1 Calculation Time:} A two-hour plan for one space must be calculated within 5 seconds. A request that exceeds the limits of the calculation (at most 1,441 time steps and 10,000 sample points) is rejected before the calculation starts.
 \item \textit{NFR2.2 Responsive and Guided Use:} The applications must work on phone and PC screens, and each step must explain what to do next.
 \end{itemize}
 
@@ -488,7 +488,7 @@ This section defines the functional specifications of the SunSync system, organi
 \gapsubsection
 \subsection{Space Registration and Management Features}
 \subsubhead{Account and Sign In}
-\noindent\hspace*{\parindent}Users sign in with one account in the mobile and the web application, so that a space is available on both. The server signs the user in with a Google account and checks the session on every request.
+\noindent\hspace*{\parindent}Users sign in with one account in the mobile and the web application, so that a space is available on both. When Google sign-in is enabled in the production environment, the server checks the session on every protected route.
 
 \TR
 \begin{itemize}
@@ -507,11 +507,11 @@ This section defines the functional specifications of the SunSync system, organi
 \end{itemize}
 
 \subsubhead{Space Registration}
-\noindent\hspace*{\parindent}The registration screen collects the information that all other functions need: the names of the building, floor, space and zone, the size of the room, the window and the film module that shows the marker. The location is filled in from the device and can be corrected. The location and the north direction are never filled in with an assumed value.
+\noindent\hspace*{\parindent}The registration screen collects the information that all other functions need: the names of the building, floor and space, the size of the room, the window and the film module that shows the marker. The location is filled in from the device and can be corrected. The location and the north direction are never filled in with an assumed value.
 
 \TR
 \begin{itemize}
-\item Input: building, floor, space and zone names; room width, depth and height (m); latitude, longitude and time zone; confirmation of the north direction
+\item Input: building, floor and space names; room width, depth and height (m); latitude, longitude and time zone; confirmation of the north direction
 \item Window: width, height, wall, distance from the end of the wall, height of the lower edge; film grid (default $10\times10$ cells of 10 cm)
 \item Marker: the film module on which the marker is displayed, shown as a preview of the film cells
 \end{itemize}
@@ -531,7 +531,7 @@ This section defines the functional specifications of the SunSync system, organi
 \begin{itemize}
 \item Objects: room, window (corners, axes, film grid), furniture (box, yaw, type), protected area (rectangle, normal, grade), marker (ID, size, transform, cell block) and observation (source, time, uncertainty)
 \item Optional fields (film grid, marker position, furniture type, floor level) have defaults, so that older Scenes remain valid
-\item Validation: finite numbers, a planar floor polygon, windows on walls, furniture inside the room (two pieces of furniture of one zone must not overlap in 3D) and references between objects; an invalid Scene returns 422 with an explanation, and the stored data stay unchanged
+\item Validation: finite numbers, a planar floor polygon, windows on walls, furniture inside the room (two pieces of furniture of one space must not overlap in 3D) and references between objects; an invalid Scene returns 422 with an explanation, and the stored data stay unchanged
 \item Revision: the revision increases by one on every update; \texttt{PUT /api/scenes/\allowbreak\{id\}} succeeds only if the revision in the database is still the one that the client has read, and otherwise returns 409
 \item Both applications read and write the same Scene through these routes, so a space saved on one device appears on the other after the next read (NFR3.1)
 \end{itemize}
@@ -615,21 +615,21 @@ This section defines the functional specifications of the SunSync system, organi
 \end{itemize}
 
 \subsubhead{Prediction Interface}
-\noindent\hspace*{\parindent}The prediction is requested for a stored Scene and is not stored.
+\noindent\hspace*{\parindent}A prediction request uses a stored Scene as its input and does not change the Scene. The default summary result can be cached in \texttt{ScenarioSnapshotRecord} so that the same input is reused.
 
 \TR
 \begin{itemize}
 \item Route: \texttt{POST /api/scenes/\allowbreak\{scene\_id\}/\allowbreak sunpath-predictions}
-\item Response: for every region and time step, the status, the reason, the window, the crossing point and the irradiance of each sample, and the first predicted exposure time of each region
+\item Response: the default response (\texttt{detail\_level=summary}) returns aggregated results such as the exposure times, the ratios and a summary for each window and region, with the first predicted exposure time of each region; the individual time samples and the detailed collision information are returned only by the diagnostic response (\texttt{detail\_level=diagnostic})
 \end{itemize}
 
 \subsubhead{Performance and Reproducibility}
-\noindent\hspace*{\parindent}The size of a prediction request is bounded so that the screens remain responsive (NFR2.1), and the prediction must give the same result for the same input (NFR3.1).
+\noindent\hspace*{\parindent}The requirement of NFR2.1 is that a two-hour plan for one space is calculated within 5 seconds. The repository has no measurement for this condition. The measurement of the large scenario (24 hours, steps of 30 minutes, a response of 74,132 bytes) is 4.744 to 6.890 seconds with a median of 5.833 seconds, and it cannot be used as evidence that NFR2.1 is met. The size of a request is also bounded so that the screens remain responsive, and the prediction must give the same result for the same input (NFR3.1).
 
 \TR
 \begin{itemize}
 \item No external call in a request: the forecast is read from the database, so the run time does not depend on the network
-\item Check of NFR2.1: a request above the limits is rejected before the calculation starts
+\item Guard: a request above the limits is rejected before the calculation starts
 \item Reproducibility: the time grid is built in UTC and the tiles are numbered in a fixed order, so the same Scene, request and stored forecast give the same result
 \end{itemize}
 
@@ -700,7 +700,7 @@ This section defines the functional specifications of the SunSync system, organi
 \TR
 \begin{itemize}
 \item Dynamic programming (the Viterbi algorithm) over the time steps, with a damage term, a daylight term and a switching term; for grade A, an opacity below 0.99 is forbidden whenever the sun reaches the cell
-\item Grades B and C use the 10th, 50th and 90th percentile irradiance of the nowcast
+\item Grades B and C use the 10th, 50th and 90th percentile irradiance of the nowcast when the nowcast is active
 \item Film types: PDLC takes the opacities 0 and 1, and a film with levels takes 0, 0.25, 0.5, 0.75 and 1
 \end{itemize}
 
@@ -727,7 +727,7 @@ This section defines the functional specifications of the SunSync system, organi
 \end{itemize}
 
 \subsubhead{Plan Playback and Application Log}
-\noindent\hspace*{\parindent}The plan of FR-02 is applied to the film at the scheduled times, and every change is recorded.
+\noindent\hspace*{\parindent}Currently, when a request to apply a plan or to read the state at a simulated time arrives, the plan of FR-02 for that time is computed, applied to the film state and every change is recorded. Automatic switching by a background clock at the times of the plan is not implemented.
 
 \TR
 \begin{itemize}
@@ -744,7 +744,7 @@ This section defines the functional specifications of the SunSync system, organi
 \TR
 \begin{itemize}
 \item Route: \texttt{POST film-marker-mode} with an \texttt{enabled} flag, a marker code and a start cell (default row 2, column 2)
-\item When enabled, the opacities of all cells are saved, and the ArUco marker of FR-03 (dictionary $4\times4$, a border of one cell, $6\times6$ cells and 0.6~m) is drawn on the block of cells that it occupies, at the centre of the selected module in a window of several film modules; when disabled, the saved opacities are restored and changes made outside the marker area are kept
+\item When enabled, the opacities of all cells are saved, and the ArUco marker of FR-03 ($6\times6$ cells and 0.6~m: a $4\times4$-cell pattern of the $4\times4$ dictionary with a one-cell margin on each side) is drawn on the block of cells that it occupies, at the centre of the selected module in a window of several film modules; when disabled, the saved opacities are restored and changes made outside the marker area are kept
 \end{itemize}
 
 \gapsubsection
@@ -788,7 +788,7 @@ This section defines the functional specifications of the SunSync system, organi
 
 \TR
 \begin{itemize}
-\item Marker: one ArUco marker of the $4\times4$ dictionary and a known size of 0.6~m, whose ID the server selects for each capture session; the origin is the top-left corner of its black border
+\item Marker: one ArUco marker of a known size of 0.6~m, a $6\times6$-cell square whose $4\times4$-cell pattern (from the $4\times4$ dictionary) has a one-cell margin on each side, and whose ID the server selects for each capture session; the origin is the top-left corner of its black border
 \item Pose: solvePnP from the four corners of the marker; the server computes the pose again from the submitted corners and does not trust 3D coordinates of the client
 \item Point: the optical centre of the camera is the coordinate of the measuring point
 \item Quality: ambiguity of the pose, reprojection error, deviation between repeated photos of a point and the horizontality of the top; a point that fails is photographed again
@@ -849,7 +849,7 @@ This section defines the functional specifications of the SunSync system, organi
 \end{itemize}
 
 \subsubhead{User Guide and Account}
-\noindent\hspace*{\parindent}A step-by-step guide explains the registration, the measurement, the protected areas and the shading hours; the web and the mobile application share its content. The account screen shows the account and the registered spaces, zones and protected areas, and offers sign out with a confirmation.
+\noindent\hspace*{\parindent}A step-by-step guide explains the registration, the measurement, the protected areas and the shading hours; the web and the mobile application share its content. The account screen shows the account and the registered spaces and protected areas, and offers sign out with a confirmation.
 \gapsection
 \section{Architecture Design and Implementation}
 \gapsubsection
@@ -1029,7 +1029,7 @@ Directory & Contents & Tech & Module \\
 \noindent\hspace*{\parindent}The backend keeps the shared description of a space (the Scene of FR-06) correct and available to all other modules. It checks and stores the data with a version, separates the spaces of different accounts and offers the other modules to the clients as one REST interface.
 
 \subsubhead{Functionality}
-\noindent\hspace*{\parindent}A Scene holds the metric geometry of the room, the windows, the furniture, the protected areas and the markers in an east-north-up frame. The server rejects invalid geometry with a reason (422) and replaces a Scene only if the revision of the client is the current one (409 otherwise). It appends furniture that M6 measured to the Scene when the fragment carries the reference of the Scene, and it rejects two pieces of furniture of one zone that overlap in 3D. A window of several film modules of 1~m uses physical cells of 10~cm, and the rotation of a window marker is checked against the axes of the window. The data that only the screens need are saved in the same transaction. The backend stores the daily plans of M3 and M4 in advance, refreshes them in rolling 10-minute buckets and removes them when a space is edited. Users sign in with Google, and a space of another account is answered with 404 (Section IV-A).
+\noindent\hspace*{\parindent}A Scene holds the metric geometry of the room, the windows, the furniture, the protected areas and the markers in an east-north-up frame. The server rejects invalid geometry with a reason (422) and replaces a Scene only if the revision of the client is the current one (409 otherwise). It appends furniture that M6 measured to the Scene when the fragment carries the reference of the Scene, and it rejects two pieces of furniture of one space that overlap in 3D. A window of several film modules of 1~m uses physical cells of 10~cm, and the rotation of a window marker is checked against the axes of the window. The data that only the screens need are saved in the same transaction. The backend stores the daily plans of M3 and M4 in advance, refreshes them in rolling 10-minute buckets and removes them when a space is edited. Users sign in with Google, and a space of another account is answered with 404 (Section IV-A).
 
 \subsubhead{Location of Source Code}
 \noindent\hspace*{\parindent}\texttt{server/backend/app/}.
@@ -1056,7 +1056,7 @@ Directory & Contents & Tech & Module \\
 \subsubhead{Functionality}
 \noindent\hspace*{\parindent}For a time grid, the module calculates the elevation and azimuth of the sun from the position of the space (FR-01.1). It divides every protected area into tiles of 5~cm $\times$ 5~cm and traces a ray from the centre of each tile toward the sun, which finds out whether the ray leaves through a window or is stopped by a wall or a piece of furniture (FR-01.2). It returns the exposure of each tile and area over time, the first exposure and the reason when a tile is not exposed (FR-01.3). The intensity is chosen from the weather of the Scene, then from a stored Open-Meteo forecast, then from the clear-sky value of pvlib (FR-01.4).
 
-\noindent\hspace*{\parindent}An hourly worker stores the Open-Meteo forecast, and two workers that run every 10 minutes store the KMA satellite data and a nowcast of the irradiance. The nowcast is described in Section~\ref{sec:ai}; it is shown in the forecast chart and given to FR-04 as uncertainty information.
+\noindent\hspace*{\parindent}An hourly worker stores the Open-Meteo forecast, and two workers that run every 10 minutes store the KMA satellite data and a nowcast of the irradiance. The nowcast is described in Section~\ref{sec:ai}; the default operating mode is shadow: the result is calculated, logged and compared, but the Open-Meteo result is used for the response to the user and for the control input. Only in the active mode is the nowcast used for the user prediction and the control at 10 and 30 minutes, and Open-Meteo is used at 60 minutes.
 
 \subsubhead{Location of Source Code}
 \noindent\hspace*{\parindent}\texttt{server/engine/fr01/}, \texttt{server/backend/app/services/sunpath.py} and \texttt{server/backend/app/nowcast/} (workers and the frozen model \texttt{fr01\_kma\_quantile\_v1}).
@@ -1072,7 +1072,7 @@ Directory & Contents & Tech & Module \\
 \end{itemize}
 
 \subsubhead{Sources and Reasons}
-\noindent\hspace*{\parindent}pvlib for the sun position, the clear-sky irradiance and the Erbs decomposition, the Open-Meteo forecast API \cite{openmeteo}, the KMA GK2A satellite data \cite{kma}, and Shapely. KMA requires an application for a key and a statement of the source. The free Open-Meteo service is for non-commercial use and requires the statement ``Weather data: Open-Meteo.com'' under CC BY 4.0; only the Open-Meteo worker calls it, once per hour for each stored location.
+\noindent\hspace*{\parindent}pvlib for the sun position, the clear-sky irradiance and the Erbs decomposition, the Open-Meteo forecast API \cite{openmeteo}, the KMA GK2A satellite data \cite{kma}, and Shapely. KMA requires an application for a key and a statement of the source. The free Open-Meteo service is for non-commercial use and requires the statement ``Weather data: Open-Meteo.com'' under CC BY 4.0; only the Open-Meteo worker calls it. The number of calls is proportional to the number of distinct stored sites, not to the number of workers: each hour the worker requests each site at most once and retries once on a failure. In the normal state this is 24 times the number of distinct sites per day, which allows at most about 416 sites at the limit of 10,000 calls per day, and about 208 sites if every request is retried. The actual call volume has to be checked against the number of sites in the deployed database and the failure rate.
 
 \gapsubsection
 \subsection{Module 4: Shading Decision}
@@ -1106,7 +1106,7 @@ Directory & Contents & Tech & Module \\
 \noindent\hspace*{\parindent}This module sends the shading plan to the film and keeps the state of every cell. In this project the film is a software simulation behind an interface that a real controller can implement.
 
 \subsubhead{Functionality}
-\noindent\hspace*{\parindent}The film is a grid of cells (10$\times$10 for a module of 1~m) with an opacity from 0 (transparent) to 1 (opaque); a PDLC film accepts only 0 and 1, and a film with levels accepts the values in between. The module applies a plan at the time of the simulation clock, sets single cells, returns the state at a requested time, and stores every change with its time and reason in an application log, which replaces entries only when the same plan is applied again. During measurement it displays one marker of $6\times6$ cells (0.6~m) at the centre of the selected film module and restores the earlier states afterward.
+\noindent\hspace*{\parindent}The film is a grid of cells (10$\times$10 for a module of 1~m) with an opacity from 0 (transparent) to 1 (opaque); a PDLC film accepts only 0 and 1, and a film with levels accepts the values in between. The module computes and applies the state of a plan for the simulated time given in the request, sets single cells, returns the state at a requested time, and stores every change with its time and reason in an application log, which replaces entries only when the same plan is applied again. During measurement it displays one marker of $6\times6$ cells (0.6~m) at the centre of the selected film module and restores the earlier states afterward.
 
 \noindent\hspace*{\parindent}The control path is divided into two servers. The backend (port 8000) writes only the desired state of a window with an increasing version (and keeps the reported state that the hub returns), in the same transaction as a command in an outbox table, and sends it with an idempotency key. A hub server (port 8002) follows the pattern of a device shadow: it drives a simulated actuator, reports the state that it reached with a digest, and publishes events through a WebSocket. The requests between the servers are signed with HMAC-SHA256. The hub keeps the shading and the marker as two layers, so that the shading is restored when the marker is removed. If the hub does not confirm the display of the marker, the backend answers 503 and rolls back the transaction. If the hub is offline or differs from the desired state, the digests are compared and the full state is sent again. Without a hub address, the backend uses an in-process virtual film.
 
@@ -1130,7 +1130,7 @@ Directory & Contents & Tech & Module \\
 \noindent\hspace*{\parindent}This module estimates the size and the position of furniture from photos of the marker on the window film, and proposes furniture from a single photo as a first draft. It registers the result in the same coordinate frame as the window.
 
 \subsubhead{Functionality}
-\noindent\hspace*{\parindent}A capture session lists the measuring points of a piece of furniture for the shape of its top. At each point, one press of the shutter takes 10 frames; the module removes duplicates and deviating frames, uses at most 8 valid observations, and asks for a retake if too few are valid (FR-03.1). From the four corners of the marker and its known size it estimates the pose of the camera (FR-03.2). The default method weights each observation by the uncertainty of its position and then adjusts the camera poses and the points together, with the right angles and parallel sides of a rectangular top as constraints; the earlier method took the median of each axis. The width, depth, rotation and position of the furniture follow from the fitted shape (FR-03.3). The marker of a session is the 0.6~m marker with the ID that the server selected (FR-03.4), and the result is exported as a fragment that the backend appends to the Scene. Photos are processed in memory and are not stored.
+\noindent\hspace*{\parindent}A capture session lists the measuring points of a piece of furniture for the shape of its top. At each point, one press of the shutter takes 10 frames; the module removes duplicates and deviating frames, uses by default at most 8 valid observations, and asks for a retake if too few are valid (FR-03.1). From the four corners of the marker and its known size it estimates the pose of the camera (FR-03.2). The default method weights each observation by the uncertainty of its position and then adjusts the camera poses and the points together, with the right angles and parallel sides of a rectangular top as constraints; the earlier method took the median of each axis. The width, depth, rotation and position of the furniture follow from the fitted shape (FR-03.3). The marker of a session is the 0.6~m marker with the ID that the server selected (FR-03.4), and the result is exported as a fragment that the backend appends to the Scene. Photos are processed in memory and are not stored.
 
 \noindent\hspace*{\parindent}From a single photo, a Vision AI pipeline proposes furniture as a first draft (Section~\ref{sec:ai}); it returns a quality level and, for an uncertain piece, the request for a precise measurement.
 
@@ -1148,12 +1148,12 @@ Directory & Contents & Tech & Module \\
 \end{itemize}
 
 \subsubhead{Sources and Reasons}
-\noindent\hspace*{\parindent}The ArUco detection and \texttt{solvePnP} of OpenCV, YOLOv8, Depth Anything V2, and the calibration data of the camera of Android (Camera2, Android 9 and later) and iOS (AVFoundation, iOS 17 and later). One marker of a known size gives a reference length and fits the 10~cm grid of the film; a board of four markers was compared with it on 6 November and showed no significant gain. The demonstration uses the camera of the browser with 12 photos for the calibration before the capture.
+\noindent\hspace*{\parindent}The ArUco detection and \texttt{solvePnP} of OpenCV, YOLOv8, Depth Anything V2, and the calibration data of the camera of Android (Camera2, Android 9 and later) and iOS (AVFoundation, iOS 17 and later). One marker of a known size gives a reference length and fits the 10~cm grid of the film; a board of four markers was compared with it on 6 November and showed no significant gain. The browser capture path takes at least 12 calibration photos before the furniture is captured; where the native adapter provides the camera calibration of the device directly, this preparation can be skipped.
 
 \gapsubsection
 \subsection{AI Specification}\label{sec:ai}
 \subsubhead{Irradiance Nowcast}
-\noindent\hspace*{\parindent}The nowcast is a supervised linear quantile regression (artifact \texttt{fr01\_kma\_quantile\_v1}). Its input is the downward shortwave radiation and the cloud amount of the KMA GK2A satellite, the Open-Meteo forecast and the sun elevation, and its output is the 10th, 50th and 90th percentile of the direct normal irradiance 10, 30 and 60 minutes ahead in W/m$^2$. The target of the training is the future radiation converted to a direct normal irradiance with the Erbs decomposition of pvlib. The model was trained on 5 to 28 October 2026 (UTC), validated on 29 and 30 October (median absolute error 62.29, 83.62 and 117.43 W/m$^2$ at 10, 30 and 60 minutes), frozen, and tested once on 576 ten-minute times from 2 to 5 November without retraining. By default it runs in a shadow mode: the irradiance that M3 uses is chosen as described in Module 3, and a setting (\texttt{FR01\_AI\_ROLLOUT\_MODE}) can switch the values of 10 and 30 minutes to the nowcast.
+\noindent\hspace*{\parindent}The nowcast is a supervised linear quantile regression (artifact \texttt{fr01\_kma\_quantile\_v1}). Its input is the downward shortwave radiation and the cloud amount of the KMA GK2A satellite, the Open-Meteo forecast and the sun elevation, and its output is the 10th, 50th and 90th percentile of the direct normal irradiance 10, 30 and 60 minutes ahead in W/m$^2$. The target of the training is the future radiation converted to a direct normal irradiance with the Erbs decomposition of pvlib. The model was trained on 5 to 28 October 2026 (UTC), validated on 29 and 30 October (mean absolute error of the median (P50) prediction 62.29, 83.62 and 117.43 W/m$^2$ at 10, 30 and 60 minutes), frozen, and tested once on 576 ten-minute times from 2 to 5 November without retraining. The reference value of the target is not an independent DNI observation but the \texttt{dsr\_proxy} that is calculated from the measured radiation. The result is therefore a model error against this proxy and must not be read as a performance against independent DNI observations. By default it runs in a shadow mode: it calculates, logs and compares the AI result, but the user response and the control input use the Open-Meteo result. Only when a setting (\texttt{FR01\_AI\_ROLLOUT\_MODE}) selects the active mode are the values of 10 and 30 minutes used for the user prediction and the control; the value of 60 minutes always uses Open-Meteo.
 
 \subsubhead{Vision AI Furniture Estimate}
 \noindent\hspace*{\parindent}The pipeline detects furniture with YOLOv8 \cite{yolov8} and merges neighbouring books into one shelf. It estimates relative depth with Depth Anything V2 \cite{depthanything} and converts it to metres with the depth of the four corners of the window marker, which \texttt{solvePnP} gives. The cuboid of each piece of furniture is placed on the floor and clamped to the room. In the client, \texttt{VisionCamera.tsx} enables the shutter when the marker is visible, takes five frames and sends the best one, and \texttt{VisionPreview.tsx} shows the estimate on the plan before it is saved. Each model is loaded once and the inference is serialized because of the memory of the server; a setting (\texttt{SUNSYNC\_VISION\_AI}) selects \texttt{auto} (real models if installed, otherwise a geometric fallback), \texttt{on} (real models are required) or \texttt{off}.
@@ -1207,7 +1207,7 @@ This section describes the main use cases of SunSync from the point of view of a
 \end{figure}
 
 \subsubhead{Photograph the Furniture}
-\noindent\hspace*{\parindent}The manager enters the name and the type of a piece of furniture, selects the shape of its top, and photographs the marker from each measuring point in the order that the application shows. One press of the shutter takes 10 frames, and the application asks for a retake if a photo is blurred or dark. Alternatively, one photo of the room lets the Vision AI propose the furniture as a draft.
+\noindent\hspace*{\parindent}The manager enters the name and the type of a piece of furniture, selects the shape of its top, and photographs the marker from each measuring point in the order that the application shows. One press of the shutter takes 10 frames, and the application asks for a retake if a photo is blurred or dark. One photo of the room lets the Vision AI propose the furniture as a draft.
 
 \subsubhead{Check the Floor Plan}
 \noindent\hspace*{\parindent}The measurement service calculates the dimensions of the furniture, the backend appends it to the space, and the film returns to its earlier state. The manager checks the floor plan on the phone.\\
@@ -1220,7 +1220,7 @@ This section describes the main use cases of SunSync from the point of view of a
 \textbf{Preconditions:} A space with furniture is registered.\\
 \textbf{Flow:}
 \subsubhead{Correct the Furniture}
-\noindent\hspace*{\parindent}The manager opens the floor plan of a zone and corrects the type, the size and the position of furniture (Figure~\ref{fig:plan} and Figure~\ref{fig:webedit}).
+\noindent\hspace*{\parindent}The manager opens the floor plan of a space and corrects the type, the size and the position of furniture (Figure~\ref{fig:plan} and Figure~\ref{fig:webedit}).
 
 \subsubhead{Set the Protected Areas and the Grades}
 \noindent\hspace*{\parindent}The manager selects a face of a bookshelf, or draws an area on the floor plan, sets the start and the end height, and chooses a protection grade from A to D (Figure~\ref{fig:uc3}). In the example, the bookshelf receives grade A, which blocks every direct-sun path, the reading table receives grade C, which limits the direct irradiance to 70~W/m$^2$, and the cabinet keeps grade D, which gives priority to daylight. The screens describe the grades by blocking rates as an explanation for users, whereas the server decides by the paths (grade A) and the limits in W/m$^2$ (grades B and C).
@@ -1244,7 +1244,7 @@ This section describes the main use cases of SunSync from the point of view of a
 \textbf{Preconditions:} The space has protected areas with grades.\\
 \textbf{Flow:}
 \subsubhead{Open the Status Page}
-\noindent\hspace*{\parindent}The manager opens the status page of a zone, which shows the floor plan with the predicted exposure of the protected areas and whether the intensity comes from a forecast or from the clear-sky value.
+\noindent\hspace*{\parindent}The manager opens the status page of a space, which shows the floor plan with the predicted exposure of the protected areas and whether the intensity comes from a forecast or from the clear-sky value.
 
 \subsubhead{Move the Time Slider}
 \noindent\hspace*{\parindent}The manager moves the time slider, for example from 10:30 to 14:00 (Figure~\ref{fig:uc4a}). The sunlit area and the closed film cells change with the time. The web application also shows the room in 3D with the direction of the sun (Figure~\ref{fig:uc4b}).
@@ -1334,7 +1334,7 @@ This section reflects on what the team achieved, the difficulties that it met, t
 \noindent\hspace*{\parindent}The KMA satellite, the Open-Meteo forecast and the 3D model of the room differ in time and space references, and aligning the UTC times, the issue times of the forecasts and the coordinate frames took much work. It also had to be explained clearly that the sunlight prediction of the system and the AI nowcast are different: the AI model runs in a shadow mode and does not decide the prediction by itself.
 
 \subsubhead{Measuring with a Phone}
-\noindent\hspace*{\parindent}Photos of a marker give exact distances only when the marker is fully visible and sharp. The application checks every photo on the device and asks for a retake, the values of several frames are combined, and the Vision AI result is shown as a draft. With the single marker, one experiment with an iPhone 14 Pro and one desk gave a mean relative error of 0.81\% and a largest error of 1.32\%, within the target of 5\%; this is one desk, and the number of frames and the distance to the marker were not recorded.
+\noindent\hspace*{\parindent}Photos of a marker give exact distances only when the marker is fully visible and sharp. The application checks brightness and sharpness on the device, the measurement service checks marker detection, pose and the spread of repeated values, and each asks for a retake when needed; the values of several frames are combined, and the Vision AI result is shown as a draft. With the single marker, one experiment with an iPhone 14 Pro and one desk gave a mean relative error of 0.81\% and a largest error of 1.32\%, within the measurement target of 5\% set by the team; this is one desk, and the number of frames and the distance to the marker were not recorded.
 
 \subsubhead{Shared Data and the Control Path}
 \noindent\hspace*{\parindent}Because the web and the phone edit the same space, the revision check with its 409 and 422 answers prevents one screen from overwriting the other, and the ownership check answers 404 so that a space cannot be probed through its identifier. The film control was separated into the backend and a hub, which required signed requests, repeated requests with the same key and the recovery of a hub that is offline.
