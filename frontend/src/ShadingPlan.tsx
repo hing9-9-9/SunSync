@@ -237,6 +237,19 @@ export function VirtualFilmControl({ space, prediction, hour, setting, children 
       return [...states.values()].filter((c) => c.state === "opaque").length;
     } catch { return undefined; }
   }, [rawPlan, hour, setting, space.regions]);
+  // The server keeps the whole day's plan under this id, so one apply covers every hour of the day. The id follows the plan's
+  // content: a changed block time or protection gives a new id, and the film then counts as not applied again.
+  const planId = useMemo(() => {
+    if (!plan) return undefined;
+    const text = JSON.stringify(plan);
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    return `ui-${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}`;
+  }, [plan]);
   const simulatedAt = plan ? new Date(Date.parse(plan.start_time) + Math.round(hour * 60) * 60_000).toISOString() : undefined;
   const timezone = space.site?.timezone;
 
@@ -246,7 +259,7 @@ export function VirtualFilmControl({ space, prediction, hour, setting, children 
     setBusy(true);
     setError("");
     try {
-      const result = apply && plan ? await applyFilmSchedule(sceneId, plan, simulatedAt) : null;
+      const result = apply && plan ? await applyFilmSchedule(sceneId, plan, simulatedAt, planId) : null;
       const [state, unmetRes, appliedRes] = await Promise.all([
         result ? Promise.resolve({ windows: result.windows }) : fetchFilmState(sceneId, simulatedAt),
         fetchFilmLogs(sceneId, { status: "target_unmet", limit: 500 }),
@@ -326,6 +339,8 @@ export function VirtualFilmControl({ space, prediction, hour, setting, children 
   // The server holds what was applied to the film; the plan is what the film should do. They differ until the plan is applied.
   const shown = Math.min(total, planned ?? covered);
   const notApplied = !pending && filmCurrent && planned !== undefined && planned !== covered;
+  // Applied for the whole day, whatever time the slider shows: the server holds this very plan.
+  const applied = !!planId && filmCurrent && windowState?.active_plan_id === planId;
 
   return (
     <section className="film-card" aria-label="필름">
@@ -342,8 +357,8 @@ export function VirtualFilmControl({ space, prediction, hour, setting, children 
           : <p className="muted small">{!plan ? "아직 계산된 차단 계획이 없어요." : busy ? "불러오는 중…" : "필름 상태를 불러오지 못했어요."}</p>}
       </div>
       {children}
-      <button type="button" className="secondary" disabled={!plan || busy} onClick={() => void load(true)}>
-        {busy ? "적용 중…" : "필름에 적용"}
+      <button type="button" className="secondary" disabled={!plan || busy || applied} onClick={() => void load(true)}>
+        {busy ? "적용 중…" : applied ? "적용됨" : "필름에 적용"}
       </button>
       {error && <p className="error" role="alert">{error}</p>}
       {unmet && unmet.total > 0 && (
