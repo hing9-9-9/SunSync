@@ -93,7 +93,31 @@ cd /opt/sunsync/server/backend && sudo -u sunsync env SUNSYNC_DATABASE_URL=sqlit
 **Who can log in.** The only limit is the Google consent screen: while it is in **Testing**, only
 the listed test users can. The server has no list of allowed e-mail addresses (decided to leave it
 for later), so if the consent screen is ever published, every Google account can enter (each would
-only see their own spaces). Keep the app in Testing and keep the test users list short.
+only see their own spaces). Keep the app in Testing and keep the test users list short, unless you
+open the login on purpose (next section).
+
+## Open the login to every Google account (publish the consent screen)
+
+Use it when people whose e-mail address you do not know have to try the app, for example on a demo
+day. It needs no change on the server.
+
+1. Google Auth Platform → **Branding**: app name, user support e-mail and developer contact e-mail
+   (the support e-mail is shown to every user on the consent screen, so use an address you want
+   to show), **Application home page** = the address of the site, **Application privacy policy link** =
+   the address of the site plus `/privacy.html` (the page is `frontend/public/privacy.html`, public
+   without a login), and the host name of the site under **Authorised domains**. Do not upload a
+   logo: a logo makes Google ask for a verification of the app.
+2. **Audience** → **Publish app**. Google refuses to publish until the app name, support e-mail,
+   home page and privacy policy URL are valid. The scopes are only `openid email profile`.
+3. Check with a Google account that is not a test user, in a private window: the login works and
+   the list of spaces is empty.
+4. Go back with **Back to testing** in the same place when the demo is over. Accounts that signed in
+   stay in the database and in the backups until the server is removed (the privacy page says so).
+
+There is no rate limit or limit of spaces per account on the server. The photo estimate runs one
+photo at a time on a 1.9 GB server: watch `free -m`, and if the server gets slow set
+`SUNSYNC_VISION_AI=off` ([deploy](deploy.md)). Keep the privacy page true: if the data that is stored
+changes (see the tables of the login and of the spaces), change `privacy.html` too.
 
 ## Google console (once)
 
