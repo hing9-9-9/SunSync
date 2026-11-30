@@ -80,3 +80,16 @@ export function nowcastSourceNote(
   }
   return { tone: "info", text: "일반 날씨 예보 기준이에요" };
 }
+
+/** "11월 30일 14:32 기준 예측" in the space's time zone, from the time the run was made; empty when the time is not valid. */
+export function nowcastBasisLabel(data: NowcastComparisonResponse, timeZone: string): string {
+  const date = new Date(data.prediction_origin);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    const parts = new Intl.DateTimeFormat("ko-KR", { timeZone, month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    return `${get("month")} ${get("day")}일 ${get("hour")}:${get("minute")} 기준 예측`;
+  } catch {
+    return "";
+  }
+}

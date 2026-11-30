@@ -41,6 +41,17 @@ export function FilmGrid({ space, schedule, hour, marker = false, prediction, se
     if (cell.state === "infeasible" || cell.state === "unknown") counts[cell.state]++;
   }
   const showShading = hour !== undefined && !!schedule;
+  // Nothing is covered: say why, so an empty preview next to a sunlit floor is not read as a mistake.
+  let whyEmpty = "";
+  if (states && hour !== undefined && prediction?.plan && ![...states.values()].some((c) => c.state === "opaque")) {
+    const anytime = [...filmStatesAt(prediction.plan, hour, { enabled: true, start: "00:00", end: "23:59" }, () => undefined).values()].some((c) => c.state === "opaque");
+    const ownTime = space.regions.some((r) => r.shadingSchedule?.enabled);
+    whyEmpty = !anytime
+      ? "이 시각에는 보호 영역(가구의 보호 면)에 직사광선이 닿지 않아요. 가구 주변 바닥에만 햇빛이 닿아도 필름은 가리지 않아요."
+      : !setting.enabled && !ownTime
+        ? "차단 시간이 꺼져 있어서 필름이 가리지 않아요. 차단 시간 설정을 켜 주세요."
+        : `설정한 차단 시간 밖이라 필름이 가리지 않아요.${setting.enabled ? ` (${setting.start}–${setting.end})` : ""}`;
+  }
   const shaded = states
     ? new Set([...states].filter(([, c]) => c.state === "opaque").map(([i]) => i))
     : showShading ? shadedCells(space, schedule, hour) : new Set<number>();
@@ -79,6 +90,7 @@ export function FilmGrid({ space, schedule, hour, marker = false, prediction, se
       {walls[win.wall]} · {m2(win.width)} × {m2(win.height)} m · {cols}×{rows}칸
       {showShading && ` · 가림 ${shaded.size}칸`}
       {showShading && <span className="example-note">{prediction ? " · 계산된 차단 계획" : " · 예시 칸 배치"}</span>}
+      {whyEmpty && <p role="status">{whyEmpty}</p>}
       {counts.infeasible > 0 && <p role="status">보호 조건 충족 불가 {counts.infeasible}칸: 필름을 가장 어둡게 해도 보호 조건을 만족하지 못해요.</p>}
       {counts.unknown > 0 && <p role="status">판단 불가 {counts.unknown}칸: 일사량 정보가 부족해요.</p>}
     </figcaption>
