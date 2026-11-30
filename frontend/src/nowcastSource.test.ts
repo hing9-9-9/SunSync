@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nowcastSourceNote } from "./nowcastSource.ts";
+import { nowcastBasisLabel, nowcastSourceNote } from "./nowcastSource.ts";
 import type {
   NowcastComparisonResponse,
   QuantileNowcastPoint,
@@ -156,4 +156,11 @@ test("no usable value is a warning and no points is no note", () => {
   );
   assert.equal(none?.tone, "warning");
   assert.equal(nowcastSourceNote(data([])), null);
+});
+
+test("the as-of label shows the run time in the space's time zone", () => {
+  assert.equal(nowcastBasisLabel(data([]), "Asia/Seoul"), "11월 13일 14:00 기준 예측");
+  assert.equal(nowcastBasisLabel(data([]), "UTC"), "11월 13일 05:00 기준 예측");
+  assert.equal(nowcastBasisLabel({ ...data([]), prediction_origin: "nope" }, "Asia/Seoul"), "");
+  assert.equal(nowcastBasisLabel(data([]), "Not/AZone"), "");
 });

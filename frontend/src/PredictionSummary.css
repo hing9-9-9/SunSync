@@ -9,12 +9,14 @@
 .forecast-axis-title { fill: #4A4752; font-size: 11px; font-weight: 500; }
 .forecast-dot { fill: var(--c-white, #fff); stroke: var(--c-action, #6660e5); stroke-width: 2; }
 .forecast-band { fill: rgba(102, 96, 229, 0.18); }
+.forecast-flat-note { font-size: 12px; fill: var(--muted, #6b6b73); }
 .forecast-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .forecast-line-used { stroke: var(--c-action, #6660e5); stroke-width: 2.5; }
 .forecast-line-general { stroke: var(--c-sun, #ff7426); stroke-width: 2; stroke-dasharray: 5 3; }
 
 .forecast-legend { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); font-size: 12px; line-height: 1.4; color: var(--c-muted, #5f5b66); }
 .forecast-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.forecast-basis { flex: 1 0 100%; font-weight: 600; color: var(--c-ink, #1c1b22); }
 .forecast-key { display: inline-block; flex: none; width: 14px; height: 0; border-top: 2px solid; }
 .forecast-key-band { height: 10px; border: 0; border-radius: 2px; background: rgba(102, 96, 229, 0.28); }
 .forecast-key-used { border-color: var(--c-action, #6660e5); border-top-width: 3px; }

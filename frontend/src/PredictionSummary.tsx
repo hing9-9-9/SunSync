@@ -79,7 +79,7 @@ export default function PredictionSummary({
 
   return (
     <div className="forecast-panel">
-      {comparison && <NowcastComparisonChart data={comparison} />}
+      {comparison && <NowcastComparisonChart data={comparison} timeZone={space.site!.timezone} />}
       {sourceNote?.tone === "warning" && <p role="note" className="forecast-note">{sourceNote.text}</p>}
       {provenanceMessage && <p role="note" className="forecast-note">{provenanceMessage}</p>}
       {provenance.length > 0 && <div className="forecast-provenance" aria-label="시간대별 날씨 예보 적용 상태">

@@ -20,6 +20,18 @@ export function safeUtcOffsetHours(timeZone: string | null | undefined, date: Da
   try { return utcOffsetHours(timeZone, date); } catch { return fallback; }
 }
 /**
+ * A note when the longitude and the time zone cannot belong together (31° E with Asia/Seoul puts the sun's noon at about 19:00 on the
+ * clock), since every sun time is computed from both. Empty when they fit; a zone covers a wide strip, so only a gap over 3 hours counts.
+ */
+export function siteClockNote(site: { longitude: number; timezone: string }, date: Date = new Date()): string {
+  if (!Number.isFinite(site.longitude) || !site.timezone) return "";
+  let offset: number;
+  try { offset = utcOffsetHours(site.timezone, date); } catch { return ""; }
+  return Math.abs(site.longitude / 15 - offset) > 3
+    ? `경도 ${site.longitude}°와 시간대 ${site.timezone}이 맞지 않아요. 해가 뜨고 지는 시각이 실제와 크게 달라져요.`
+    : "";
+}
+/**
  * Remembers the offset per zone and day, so a loop over many minutes of one day builds the
  * Intl.DateTimeFormat once instead of once per minute. `offset` is injectable for tests.
  */

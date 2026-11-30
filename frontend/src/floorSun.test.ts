@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { floorSunlight, utcOffsetHours } from "./floorSun.ts";
+import { floorSunlight, siteClockNote, utcOffsetHours } from "./floorSun.ts";
 import { blankSpace } from "./model.ts";
 
 const room = (wall: "south" | "north") => ({
@@ -32,4 +32,10 @@ test("furniture throws a shadow away from the sun", () => {
   const [shadow] = floorSunlight(space, 12, day)!.shadows;
   // Noon sun from the south: the shadow reaches further north (smaller plan y) than the furniture.
   assert.ok(Math.min(...shadow.map((p) => p.y)) < 2);
+});
+
+test("a longitude far from the time zone gets a note, a fitting one does not", () => {
+  assert.match(siteClockNote({ longitude: 31, timezone: "Asia/Seoul" }, day), /맞지 않아요/);
+  assert.equal(siteClockNote({ longitude: 127.0477, timezone: "Asia/Seoul" }, day), "");
+  assert.equal(siteClockNote({ longitude: 31, timezone: "Not/AZone" }, day), "");
 });

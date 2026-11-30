@@ -4,6 +4,7 @@ import { FilmLayout } from "./FilmModulePicker";
 import { isWidthWall, margin, wallLength, walls } from "./model";
 import type { Wall } from "./model";
 import { clearFieldIssue } from "./formIssues";
+import { siteClockNote } from "./floorSun";
 import { Card } from "./ShellParts";
 
 /**
@@ -218,6 +219,7 @@ export function RegisterForm({ app, split }: { app: SpaceApp; split: boolean }) 
                           }
                         />
                       </label>
+                      {siteClockNote(draftSite) && <p className="muted small" role="status">{siteClockNote(draftSite)}</p>}
     </>
   );
   return (
