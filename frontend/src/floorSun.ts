@@ -19,6 +19,18 @@ export function safeUtcOffsetHours(timeZone: string | null | undefined, date: Da
   if (!timeZone) return fallback;
   try { return utcOffsetHours(timeZone, date); } catch { return fallback; }
 }
+/** True when the sun stays below the horizon from `fromIso` to `minutes` later (checked every 10 minutes), by the same sun formula as the floor patch. */
+export function sunDownThrough(site: { latitude: number; longitude: number }, fromIso: string, minutes: number): boolean {
+  const start = Date.parse(fromIso);
+  if (!Number.isFinite(start)) return false;
+  for (let m = 0; m <= minutes; m += 10) {
+    const t = new Date(start + m * 60000);
+    const day = Math.round((Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) - Date.UTC(t.getUTCFullYear(), 0, 0)) / 86400000);
+    if (sunPosition(day, t.getUTCHours() + t.getUTCMinutes() / 60, site.latitude, site.longitude, 0).altitude >= 0) return false;
+  }
+  return true;
+}
+
 /**
  * A note when the longitude and the time zone cannot belong together (31° E with Asia/Seoul puts the sun's noon at about 19:00 on the
  * clock), since every sun time is computed from both. Empty when they fit; a zone covers a wide strip, so only a gap over 3 hours counts.
