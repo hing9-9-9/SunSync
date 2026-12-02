@@ -411,3 +411,20 @@ Depth Anything V2 계열 5개 HuggingFace 체크포인트(6개 실행 변형)를
   - `fr03_depthtest_conditions_and_fov.png`
   - `fr03_depthtest_ablation_waterfall.png`
   - `fr03_depthtest_yolo_and_geometry.png`
+
+---
+
+## 9. Post-Review Tier 1 + Tier 2 감사 보강 (`tier12_fr03_audit.json`, `tier12_e2e_propagation.json`)
+
+상세 통합 감사 보고서: [Tier 1 + Tier 2 Audit Validation Report](tier12_audit_validation_report.md)
+
+1. **고유 깊이 모델 체크포인트 및 표 행 수 명확화:**
+   - 본 보고서의 모델군 교차 비교는 **10개 고유 depth 체크포인트**(DA-V2 5종 + 비-DA 5종)를 **11개 교정 설정 행**(Table 4b; `DA-V2 Metric-Small`이 Proportional `0.244 m` vs Pre-Fix Affine `0.562 m` 2행으로 포함; `da_v2_small_raw_buggy` 포함 시 12개 변형)으로 평가하였다.
+2. **Matched-5 vs Oracle-6 생존 편향 분리 검증:**
+   - YOLOv8m이 미검출한 차폐 의자(`blue_chair`, Oracle center err `0.365 m`)를 제외한 동일 **Matched-5** 집합에서 **Oracle 2D**는 Live E2E 대비 중심 MAE(`0.1445 m` vs `0.1499 m`) 및 책상 IoU(`0.5114` vs `0.4893`) 모두 우수하며, 6/6 전체 recall 기준 Live E2E의 `R@front <= 0.30 m`는 `66.7%` (`4/6`), Oracle 2D는 `83.3%` (`5/6`, `R@0.50m = 100%`)이다.
+3. **3-모드 실측 Peak OS RSS 및 `SUNSYNC_VISION_LOW_RAM` 순차 언로드 검증 (`depthtest_distortion.jpeg`):**
+   - **Mode A (Co-loaded 기본)**: `1,988.62 MB` (`3.351 s` cold, `0.579 s` 2차 호출) — `1,900 MB` 예산 초과(`+88.6 MB`).
+   - **Mode B (In-process `SUNSYNC_VISION_LOW_RAM=1`)**: `1,920.47 MB` (`3.327 s` cold, `1.040 s` 2차 호출) — PyTorch CPU 할당자 페이지 유지로 예산 경계(`+20.5 MB`).
+   - **Mode C (Subprocess 격리 `Worker1 YOLO -> 종료 -> Worker2 DA-V2`)**: 동시 최대 OS RSS **`1,757.84 MB`** (`809.69 MB` YOLO `1.396 s` + `1,757.84 MB` Depth `2.957 s`, 총 wall `5.917 s`)로 **`1,900 MB` AWS 서버 예산을 `-142.2 MB` 여유로 엄격 준수**.
+4. **Cross-Track 3D 가드밴드 검증 (`+15 cm` / `+20 cm`):**
+   - South 회전 `depthtest` 실측 장면(`10x10` 스마트 필름)에 대한 End-to-End 광선추적에서 `GPU Optimal (0 cm)`의 타이트한 SAM 2.1 마스크에 **`+15 cm` 3D 가드밴드**를 추가하면 셀 IoU **`82.14%`**, 셀 재현율 **`95.87%`**(과차광은 전체 창문의 `1.51%`), 실측 `LG_SGF` 초과 일사량 **`-95.9%`**(`1,145.41 -> 47.18 Wh/m²`, 위반율 `0.70%`)를 달성하였다.

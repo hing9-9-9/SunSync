@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import io
 import math
+import os
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -42,6 +43,15 @@ if TYPE_CHECKING:
 # Standard physical bounds for monocular metric depth (metres)
 MIN_METRIC_DEPTH_M = 0.3
 MAX_METRIC_DEPTH_M = 25.0
+
+
+def _is_low_ram_mode() -> bool:
+    return os.environ.get("SUNSYNC_VISION_LOW_RAM", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 KOREAN_FURNITURE_LABELS: dict[FurnitureLabel, str] = {
     "bookshelf": "책장",
@@ -1119,6 +1129,7 @@ class VisionRegistrationPipeline:
                 )
                 intrinsics_source = "pnp_1d_focal_search"
 
+        low_ram_mode = _is_low_ram_mode()
         active_detections = list(request.detections)
         rel_depth_map: np.ndarray | None = None
         detection_source: DetectionSource = "client_hint"
@@ -1129,33 +1140,37 @@ class VisionRegistrationPipeline:
                 ys = [pt[1] for pt in marker_corners]
                 exclude_boxes.append((min(xs), min(ys), max(xs), max(ys)))
 
-            if isinstance(self.detector, CompositeFurnitureDetector):
-                raw_detected = self.detector.detect(
-                    image_rgb,
-                    exclude_boxes=exclude_boxes or None,
-                )
-                detection_source = self.detector.last_source
-            elif isinstance(self.detector, GeometricSyntheticDetector):
-                raw_detected = self.detector.detect(
-                    image_rgb,
-                    exclude_boxes=exclude_boxes or None,
-                )
-                detection_source = "synthetic_contour"
-            else:
-                raw_detected = self.detector.detect(image_rgb)
-                if exclude_boxes:
-                    from engine.vision_ai.protocols import _overlaps_any_box
+            try:
+                if isinstance(self.detector, CompositeFurnitureDetector):
+                    raw_detected = self.detector.detect(
+                        image_rgb,
+                        exclude_boxes=exclude_boxes or None,
+                    )
+                    detection_source = self.detector.last_source
+                elif isinstance(self.detector, GeometricSyntheticDetector):
+                    raw_detected = self.detector.detect(
+                        image_rgb,
+                        exclude_boxes=exclude_boxes or None,
+                    )
+                    detection_source = "synthetic_contour"
+                else:
+                    raw_detected = self.detector.detect(image_rgb)
+                    if exclude_boxes:
+                        from engine.vision_ai.protocols import _overlaps_any_box
 
-                    raw_detected = [
-                        d
-                        for d in raw_detected
-                        if not _overlaps_any_box(
-                            d.box_xyxy,
-                            exclude_boxes,
-                            exclude_container=(d.label == "other" or d.raw_class_name == "tv"),
-                        )
-                    ]
-                detection_source = "yolov8"
+                        raw_detected = [
+                            d
+                            for d in raw_detected
+                            if not _overlaps_any_box(
+                                d.box_xyxy,
+                                exclude_boxes,
+                                exclude_container=(d.label == "other" or d.raw_class_name == "tv"),
+                            )
+                        ]
+                    detection_source = "yolov8"
+            finally:
+                if low_ram_mode and hasattr(self.detector, "unload"):
+                    self.detector.unload()
 
             if len(raw_detected) == 0:
                 raise ValueError("No furniture objects detected in the provided image.")
@@ -1186,9 +1201,13 @@ class VisionRegistrationPipeline:
             )
         )
         if needs_depth_map and image_rgb is not None:
-            rel_depth_map = self.depth_estimator.estimate_relative_depth(
-                image_rgb, camera.width, camera.height
-            )
+            try:
+                rel_depth_map = self.depth_estimator.estimate_relative_depth(
+                    image_rgb, camera.width, camera.height
+                )
+            finally:
+                if low_ram_mode and hasattr(self.depth_estimator, "unload"):
+                    self.depth_estimator.unload()
 
         if rel_depth_map is not None and marker_corners is not None:
             anchor_rel = [
