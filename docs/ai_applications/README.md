@@ -170,18 +170,24 @@ flowchart TD
 
 **Algorithm Choice.** Auditing our collected 28-day dataset (1,141 to 1,266 daylight rows per horizon) showed that high-capacity nonlinear models risk overfitting a single season. We selected **physically bounded Linear Quantile Regression (`P10`, `P50`, `P90`)** trained in clear-sky-normalized space via `scipy.optimize` (`L-BFGS-B`) for frozen production model `fr01_kma_quantile_v1`. This formulation guarantees zero quantile crossings after monotone clipping, requires zero GPU resources, and serializes into 5 KB deterministic JSON artifacts (`maximum_dni_absolute_error_W_m2 = 0.0` in round-trip verification).
 
-**Feature Engineering and Target Formulation.** Rather than regressing raw irradiance directly (which confounds solar geometry with cloud transmittance), we predict the dimensionless clear-sky ratio $k_q = \text{DNI}_q / \text{DNI}_{\text{clear}}$ from a fixed 5-feature vector:
+**Feature Engineering and Target Formulation.** Rather than regressing raw irradiance directly (which confounds solar geometry with cloud transmittance), we predict the dimensionless clear-sky ratio $`k_q = \text{DNI}_q / \text{DNI}_{\text{clear}}`$ from a fixed 5-feature vector:
 
 1. `intercept`: constant `1.0`.
 2. `direct_prior_factor`: lead-time weighted blend of the Erbs-converted KMA observation and the available Open-Meteo forecast:
-   $$w_{\text{obs}}(h) = \exp\!\left(-\frac{h / 60}{1.5}\right), \quad x_{\text{prior}} = w_{\text{obs}} \cdot \frac{\text{KMA\_DNI}_{\text{prior}}}{\text{DNI}_{\text{clear}}} + (1 - w_{\text{obs}}) \cdot \frac{\text{OM\_DNI}}{\text{DNI}_{\text{clear}}}$$
-3. `open_meteo_factor`: $\text{OM\_DNI} / \text{DNI}_{\text{clear}}$.
-4. `cloud_transmittance`: $1 - \text{cloud\_cover\_pct} / 100$.
+
+   ```math
+   w_{\text{obs}}(h) = \exp\!\left(-\frac{h / 60}{1.5}\right), \quad x_{\text{prior}} = w_{\text{obs}} \cdot \frac{\text{KMA\_DNI}_{\text{prior}}}{\text{DNI}_{\text{clear}}} + (1 - w_{\text{obs}}) \cdot \frac{\text{OM\_DNI}}{\text{DNI}_{\text{clear}}}
+   ```
+
+3. `open_meteo_factor`: $`\text{OM\_DNI} / \text{DNI}_{\text{clear}}`$.
+4. `cloud_transmittance`: $`1 - \text{cloud\_cover\_pct} / 100`$.
 5. `advection_impact`: fixed to `0.0` in V1 (reserved in the frozen schema for future GK2A 2D cloud-motion patch advection).
 
 For each quantile $\tau \in \{0.1, 0.5, 0.9\}$, `L-BFGS-B` minimizes pinball loss subject to physically motivated box constraints (`intercept` $\in [-0.5, 0.5]$, `direct_prior_factor` and `open_meteo_factor` $\in [0.0, 1.5]$, `cloud_transmittance` $\in [-0.5, 0.5]$). Postprocessing enforces physical bounds and monotonicity:
 
-$$\hat{k}_{10} = \text{clip}(f_{10}(x), 0, 1.05), \quad \hat{k}_{50} = \max(\hat{k}_{10}, \text{clip}(f_{50}(x), 0, 1.05)), \quad \hat{k}_{90} = \max(\hat{k}_{50}, \text{clip}(f_{90}(x), 0, 1.05))$$
+```math
+\hat{k}_{10} = \text{clip}(f_{10}(x), 0, 1.05), \quad \hat{k}_{50} = \max(\hat{k}_{10}, \text{clip}(f_{50}(x), 0, 1.05)), \quad \hat{k}_{90} = \max(\hat{k}_{50}, \text{clip}(f_{90}(x), 0, 1.05))
+```
 
 Table 2 reports the exact frozen weights stored in `server/backend/app/nowcast/model_artifacts/fr01_kma_quantile_v1/horizon_*/model.json`.
 
@@ -219,9 +225,13 @@ flowchart LR
 
 Single-photo monocular depth networks lack reliable absolute scale across varying smartphone focal lengths (`0.5x` ultrawide vs. `1x` wide). Following our real-room `depthtest` ablation findings (Section IV.B), SunSync anchors every photo to the paired $6 \times 6$ window ArUco marker (`s = 0.6 m`, `DICT_4X4_50`) through a four-stage calibrated 3D reconstruction pipeline:
 
-1. **EXIF-Aware Intrinsics, 1D Focal Recovery, and Metric Camera Pose (`solvePnP`).** `decode_image_base64` and `POST /api/scenes/{scene_id}/vision-furniture-photo` apply `PIL.ImageOps.exif_transpose` and extract `FocalLengthIn35mmFilm` (or `FocalLength` with sensor crop, plus optional `fov_deg` / `focal_length_35mm` overrides) instead of hardcoding $f_x = 0.9 \max(w, h)$. When EXIF is stripped by an editor or browser, the pipeline initializes at a smartphone 1x prior ($0.68 \max(w, h)$) and, whenever `SOLVEPNP_IPPE_SQUARE` reprojection error exceeds `2.5 px` or the recovered camera lies outside `room_floor_poly.buffer(0.25)`, runs a fast 1D focal search over $f_x / \max(w, h) \in [0.35, 0.90]$ minimizing reprojection error subject to keeping the camera inside the room. Given corners $p_i = (u_i, v_i)$ and resolved intrinsics $K$, `solvePnP` solves $(R_{c,m}, t_{c,m})$ and recovers camera ENU pose:
-   $$R_{\text{ENU}, c} = R_{\text{ENU}, m} R_{c, m}^T, \quad t_{\text{ENU}, c} = t_{\text{ENU}, m} - R_{\text{ENU}, c} t_{c, m}$$
-2. **Proportional Single-Marker Depth Calibration.** Fitting a 2-parameter affine line ($\alpha d + \beta$) to four coplanar corners of a single `0.60 m` marker overfits marker-plane noise and produces unstable intercepts ($\beta \in [-2.12, +0.92]\text{ m}$) when extrapolated toward foreground furniture. `calibrate_monocular_depth` therefore defaults to proportional scaling ($\beta = 0$, $\alpha = Z_{\text{center}} / \text{median}(d_{\text{inner60}})$) sampled over the interior 60% of the marker quadrilateral, permitting 2-parameter affine fitting only when multi-depth anchors span $\text{ptp}(Z_{\text{true}}) \ge 1.5\text{ m}$.
+1. **EXIF-Aware Intrinsics, 1D Focal Recovery, and Metric Camera Pose (`solvePnP`).** `decode_image_base64` and `POST /api/scenes/{scene_id}/vision-furniture-photo` apply `PIL.ImageOps.exif_transpose` and extract `FocalLengthIn35mmFilm` (or `FocalLength` with sensor crop, plus optional `fov_deg` / `focal_length_35mm` overrides) instead of hardcoding $f_x = 0.9 \max(w, h)$. When EXIF is stripped by an editor or browser, the pipeline initializes at a smartphone 1x prior ($`0.68 \max(w, h)`$) and, whenever `SOLVEPNP_IPPE_SQUARE` reprojection error exceeds `2.5 px` or the recovered camera lies outside `room_floor_poly.buffer(0.25)`, runs a fast 1D focal search over $f_x / \max(w, h) \in [0.35, 0.90]$ minimizing reprojection error subject to keeping the camera inside the room. Given corners $p_i = (u_i, v_i)$ and resolved intrinsics $K$, `solvePnP` solves $(R_{c,m}, t_{c,m})$ and recovers camera ENU pose:
+
+   ```math
+   R_{\text{ENU}, c} = R_{\text{ENU}, m} R_{c, m}^T, \quad t_{\text{ENU}, c} = t_{\text{ENU}, m} - R_{\text{ENU}, c} t_{c, m}
+   ```
+
+2. **Proportional Single-Marker Depth Calibration.** Fitting a 2-parameter affine line ($\alpha d + \beta$) to four coplanar corners of a single `0.60 m` marker overfits marker-plane noise and produces unstable intercepts ($\beta \in [-2.12, +0.92]\text{ m}$) when extrapolated toward foreground furniture. `calibrate_monocular_depth` therefore defaults to proportional scaling ($\beta = 0$, $`\alpha = Z_{\text{center}} / \text{median}(d_{\text{inner60}})`$) sampled over the interior 60% of the marker quadrilateral, permitting 2-parameter affine fitting only when multi-depth anchors span $\text{ptp}(Z_{\text{true}}) \ge 1.5\text{ m}$.
 3. **Deterministic FP Filtering, 3D ENU Point-Cloud Cuboid Fitting, and Non-Destructive Clamping.** `CompositeFurnitureDetector` runs `YoloV8DetectorAdapter` (`conf_thresh = 0.25`) with class-agnostic NMS (`IoU >= 0.65`), requires `>= 3` proximate `"book"` boxes in `_merge_book_clusters` before emitting `"bookshelf"` (eliminating lone laptop-as-book false positives), excludes `tv`/`other` boxes containing `>= 80%` of the ArUco marker box (eliminating TV marker-host detections), and discards any back-projected center falling outside `room_floor_poly.buffer(0.25)` before clamping (preventing hallway furniture seen through glass walls from being pulled inside). `CompositeDepthEstimator` runs `Depth-Anything-V2-Metric-Indoor-Small-hf` (resized to `max_side <= 1024 px` under `torch.inference_mode()` and upsampled to full resolution; depth now also runs when clients supply `request.detections`). Rather than unprojecting a single scalar depth with camera-locked yaw and fixed `0.70 m` desk thickness, `backproject_box_to_3d_cuboid` unprojects a strided 3D ENU point cloud (`enu_pointcloud_bbox`, inner 80% box, stride `4 px`), applies class-aware foreground filtering ($z_{\text{ENU}} \ge 0.10\text{ m}$, nearest 65% camera depth for sparse chairs, $z \in [0.20, 1.30]\text{ m}$ for desks), aligns yaw to the dominant wall of `room_floor_poly`, fits robust `p5..p95` width/depth extents, estimates floor-referenced height ($p_{\text{top,ENU},z}$ / `p90 Z`) for occluded floor-standing furniture, and applies non-destructive `clamp_cuboid_to_room` (minimal inward translation preserving dimensions unless exceeding room span).
 4. **2-Stage Coarse-to-Fine Hybrid UX and Strict Diagnostics.** `_assess_estimation_quality` grades each item (`high`, `medium`, or `low_needs_aruco`), reports perpendicular window-wall distance (`d_window_m`) rather than raw optical depth in capture guidance, and records `resolved_fx_px`, `intrinsics_source`, reprojection error, calibration residuals, and dimension provenance in `diagnostics` (`mode=experiment` enforces real models with HTTP 503 on failure). On mobile and web, users inspect 2D footprints on `VisionPreview.tsx` and either accept the AI draft or transition directly into Stage-2 guided `P1~P4` ArUco corner measurement in `SpatialCapture.tsx`.
 
@@ -246,8 +256,12 @@ flowchart LR
   - `FR-04.2` Minimum Holding Time: holds darkened states for `brightening_hold_seconds` (`600 s`) before brightening, while permitting immediate darkening.
   - `FR-04.3` Dynamic Hysteresis: widens the brightening margin in proportion to forecast spread $(I_{q90} - I_{q10}) / (I_{q50} + 1)$.
 - **Experimental Optimization Mode (`mode: "replace"`):** Uses Viterbi Dynamic Programming per window cell to choose opacity trajectories $u_{1..T}$ (binary `{0, 1}` for PDLC or 5-level continuous dimming `{0, 0.25, 0.5, 0.75, 1.0}` for LG SGF) minimizing:
-  $$\mathcal{L}(u_{1..T}) = \sum_{t=1}^T \left( w_{\text{damage}} \cdot \text{Risk}_t(u_t) + w_{\text{daylight}} \cdot u_t^2 + w_{\text{flicker}} \cdot |u_t - u_{t-1}| \right)$$
-  Grade A artifacts enforce a hard constraint ($u_t \ge 0.99$ whenever illuminated), while Grades B and C evaluate transmitted irradiance against risk-averse effective DNI $I_{\text{eff}, t} = I_{q50, t} + \kappa_{\text{grade}} \max(0, I_{q90, t} - I_{q50, t})$ with $\kappa_B = 1.2 > \kappa_C = 0.8$. Cell opacity matrices serialize to our internal LG ThinQ ON bridge schema (`LG_THINQ_ON_SGF_V1`) via `POST /api/scenes/{scene_id}/thinq-hub-sync`.
+
+  ```math
+  \mathcal{L}(u_{1..T}) = \sum_{t=1}^T \left( w_{\text{damage}} \cdot \text{Risk}_t(u_t) + w_{\text{daylight}} \cdot u_t^2 + w_{\text{flicker}} \cdot |u_t - u_{t-1}| \right)
+  ```
+
+  Grade A artifacts enforce a hard constraint ($u_t \ge 0.99$ whenever illuminated), while Grades B and C evaluate transmitted irradiance against risk-averse effective DNI $I_{\text{eff}, t} = I_{q50, t} + \kappa_{\text{grade}} \max(0, I_{q90, t} - I_{q50, t})$ with $`\kappa_B = 1.2 \gt \kappa_C = 0.8`$. Cell opacity matrices serialize to our internal LG ThinQ ON bridge schema (`LG_THINQ_ON_SGF_V1`) via `POST /api/scenes/{scene_id}/thinq-hub-sync`.
 
 **Rolling Time-Bucket & Event-Driven Scenario Precomputation.** Opening a room detail screen previously triggered three redundant 3D ray-tracing requests (`sunpath-predictions`, `shading-plans`, `adaptive-shading-plan`), causing 15-second frontend timeouts on a single-worker Uvicorn server. We refactored the serving architecture (`docs/overview/scenario-precomputation.md`) to decouple slow-changing 3D geometry (`_GEOMETRY_CACHE`) from weather updates (`weather_fingerprint`, a 16-character SHA-256 hash of scene weather, Open-Meteo snapshot IDs, and active AI nowcast runs). A 10-minute rolling UTC worker (`operational_nowcast_worker.py`) precomputes and persists combined bundles in SQLite (`scenario_snapshots`), space edits immediately invalidate stale snapshots, single-flight locks coalesce concurrent cold-cache reads, and clients fetch all three outputs in one read-first call (`GET /api/scenes/{scene_id}/scenario`).
 
