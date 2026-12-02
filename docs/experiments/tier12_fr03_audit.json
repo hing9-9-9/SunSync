@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "model_audit": {
+    "distinct_da_v2_checkpoints": [
+      "depth-anything/Depth-Anything-V2-Base-hf",
+      "depth-anything/Depth-Anything-V2-Metric-Indoor-Base-hf",
+      "depth-anything/Depth-Anything-V2-Metric-Indoor-Large-hf",
+      "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf",
+      "depth-anything/Depth-Anything-V2-Small-hf"
+    ],
+    "distinct_non_da_checkpoints": [
+      "Apple Depth Pro",
+      "DPT-Hybrid (MiDaS v3.0)",
+      "DPT-SwinV2-Tiny (MiDaS v3.1)",
+      "GLPN-NYU",
+      "ZoeDepth-NYU"
+    ],
+    "distinct_checkpoint_count": 10,
+    "da_variants_evaluated_count": 6,
+    "alt_models_evaluated_count": 5,
+    "table_4b_note": "10 distinct monocular depth checkpoints (5 DA-V2 + 5 non-DA) plus 1 pre-fix calibration row for DA-V2 Metric-Small (11 rows in Table 4b; 12 variants total including da_v2_small_raw_buggy)."
+  },
+  "survivorship_audit": {
+    "live_e2e_matched5": {
+      "n_total": 5,
+      "n_detected": 5,
+      "front_mae_m": 0.19336,
+      "center_mae_m": 0.14994000000000002,
+      "desk_footprint_iou_mean": 0.489275,
+      "recall_at_front_0_30m": 0.8,
+      "recall_at_front_0_50m": 1.0,
+      "recall_at_center_0_30m": 0.8
+    },
+    "oracle_2d_matched5": {
+      "n_total": 5,
+      "n_detected": 5,
+      "front_mae_m": 0.21625999999999998,
+      "center_mae_m": 0.14454,
+      "desk_footprint_iou_mean": 0.51135,
+      "recall_at_front_0_30m": 0.8,
+      "recall_at_front_0_50m": 1.0,
+      "recall_at_center_0_30m": 0.8
+    },
+    "live_e2e_all6_recall": {
+      "n_total": 6,
+      "n_detected": 5,
+      "front_mae_m": 0.19336,
+      "center_mae_m": 0.14994000000000002,
+      "desk_footprint_iou_mean": 0.489275,
+      "recall_at_front_0_30m": 0.6666666666666666,
+      "recall_at_front_0_50m": 0.8333333333333334,
+      "recall_at_center_0_30m": 0.6666666666666666
+    },
+    "oracle_2d_all6": {
+      "n_total": 6,
+      "n_detected": 6,
+      "front_mae_m": 0.21620000000000003,
+      "center_mae_m": 0.18128333333333332,
+      "desk_footprint_iou_mean": 0.51135,
+      "recall_at_front_0_30m": 0.8333333333333334,
+      "recall_at_front_0_50m": 1.0,
+      "recall_at_center_0_30m": 0.6666666666666666
+    },
+    "per_target": [
+      {
+        "image_id": "depthtest_original.jpeg",
+        "target": "desk",
+        "live_e2e": {
+          "detected": true,
+          "box_iou": 0.9576,
+          "front_abs_err_m": 0.1507,
+          "center_abs_err_m": 0.0839,
+          "footprint_iou": 0.4931,
+          "height_abs_err_m": 0.0795
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.218,
+          "center_abs_err_m": 0.0487,
+          "footprint_iou": 0.5073,
+          "height_abs_err_m": 0.0835
+        }
+      },
+      {
+        "image_id": "depthtest_distortion.jpeg",
+        "target": "desk",
+        "live_e2e": {
+          "detected": true,
+          "box_iou": 0.756,
+          "front_abs_err_m": 0.2826,
+          "center_abs_err_m": 0.0083,
+          "footprint_iou": 0.5298,
+          "height_abs_err_m": 0.0187
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.4087,
+          "center_abs_err_m": 0.076,
+          "footprint_iou": 0.5301,
+          "height_abs_err_m": 0.0372
+        }
+      },
+      {
+        "image_id": "depthtest_original_otherside.jpeg",
+        "target": "desk",
+        "live_e2e": {
+          "detected": true,
+          "box_iou": 0.9596,
+          "front_abs_err_m": 0.3173,
+          "center_abs_err_m": 0.4523,
+          "footprint_iou": 0.3428,
+          "height_abs_err_m": 0.1735
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.2983,
+          "center_abs_err_m": 0.4443,
+          "footprint_iou": 0.3498,
+          "height_abs_err_m": 0.174
+        }
+      },
+      {
+        "image_id": "depthtest_distortion_otherside.jpeg",
+        "target": "desk",
+        "live_e2e": {
+          "detected": true,
+          "box_iou": 0.9403,
+          "front_abs_err_m": 0.0953,
+          "center_abs_err_m": 0.0869,
+          "footprint_iou": 0.5914,
+          "height_abs_err_m": 0.0917
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.1155,
+          "center_abs_err_m": 0.0763,
+          "footprint_iou": 0.6582,
+          "height_abs_err_m": 0.0951
+        }
+      },
+      {
+        "image_id": "depthtest_twochair.jpeg",
+        "target": "white_chair",
+        "live_e2e": {
+          "detected": true,
+          "box_iou": 0.8131,
+          "front_abs_err_m": 0.1209,
+          "center_abs_err_m": 0.1183,
+          "footprint_iou": null,
+          "height_abs_err_m": 0.066
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.0408,
+          "center_abs_err_m": 0.0774,
+          "footprint_iou": null,
+          "height_abs_err_m": 0.0956
+        }
+      },
+      {
+        "image_id": "depthtest_twochair.jpeg",
+        "target": "blue_chair",
+        "live_e2e": {
+          "detected": false
+        },
+        "oracle_2d": {
+          "detected": true,
+          "box_iou": 1.0,
+          "front_abs_err_m": 0.2159,
+          "center_abs_err_m": 0.365,
+          "footprint_iou": null,
+          "height_abs_err_m": 0.0246
+        }
+      }
+    ]
+  },
+  "ram_benchmark": {
+    "image": "depthtest_distortion.jpeg",
+    "budget_mb": 1900.0,
+    "mode_a_coloaded_default": {
+      "peak_rss_mb": 1988.62,
+      "cold_latency_s": 3.351,
+      "second_call_latency_s": 0.579,
+      "items_detected": 9
+    },
+    "mode_b_inproc_sequential_low_ram": {
+      "peak_rss_mb": 1920.47,
+      "cold_latency_s": 3.327,
+      "second_call_latency_s": 1.04,
+      "items_detected": 9
+    },
+    "mode_c_subprocess_isolated": {
+      "worker1_yolo": {
+        "worker_rss_mb": 809.69,
+        "elapsed_s": 1.396,
+        "n_dets": 9
+      },
+      "worker2_depth": {
+        "worker_rss_mb": 1757.84,
+        "elapsed_s": 2.957,
+        "items_detected": 9
+      },
+      "peak_concurrent_rss_mb": 1757.84,
+      "total_wall_latency_s": 5.917
+    }
+  }
+}

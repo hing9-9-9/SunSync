@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import importlib.util
 import logging
 import os
@@ -352,6 +353,14 @@ class YoloV8DetectorAdapter:
             self._model = YOLO(self.model_path)
             logger.info("vision model loaded: YOLOv8 from %s", self.model_path)
 
+    def unload(self) -> None:
+        """Release the loaded YOLOv8 weights from memory and reclaim Python objects."""
+        with self._lock:
+            if self._model is not None:
+                self._model = None
+                gc.collect()
+                logger.info("vision model unloaded: YOLOv8")
+
     def detect(
         self,
         image_rgb: np.ndarray | None,
@@ -453,6 +462,12 @@ class CompositeFurnitureDetector:
         self.last_source = "synthetic_contour"
         return self._fallback.detect(image_rgb, exclude_boxes=exclude_boxes)
 
+    def unload(self) -> None:
+        """Release the underlying detector model if it supports sequential unloading."""
+        primary = self._primary
+        if primary is not None and hasattr(primary, "unload"):
+            primary.unload()
+
 
 DEFAULT_METRIC_DEPTH_MODEL = "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf"
 
@@ -498,6 +513,14 @@ class MonocularDepthAdapter:
                 device=self.device,
             )
             logger.info("vision model loaded: %s", self.model_name)
+
+    def unload(self) -> None:
+        """Release the loaded monocular depth pipeline from memory and reclaim Python objects."""
+        with self._lock:
+            if self._pipe is not None:
+                self._pipe = None
+                gc.collect()
+                logger.info("vision model unloaded: %s", self.model_name)
 
     MAX_INFERENCE_SIDE_PX: ClassVar[int] = 1024
 
@@ -601,6 +624,12 @@ class CompositeDepthEstimator:
                     raise VisionModelUnavailable(f"Depth estimation failed: {error}") from error
         self.last_source = "synthetic_geometric"
         return self._fallback.estimate_relative_depth(image_rgb, width, height)
+
+    def unload(self) -> None:
+        """Release the underlying depth estimator if it supports sequential unloading."""
+        primary = self._primary
+        if primary is not None and hasattr(primary, "unload"):
+            primary.unload()
 
 
 _shared_lock = threading.Lock()
