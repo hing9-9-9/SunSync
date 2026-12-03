@@ -2,13 +2,13 @@
 
 **Track:** Prototype Service with AIML Integration and Smart Appliance Ecosystem  
 **Repository:** [https://github.com/hing9-9-9/SunSync](https://github.com/hing9-9-9/SunSync)  
-**Final Presentation & Demo Video:** [https://youtu.be/Fp4ip1Duu2s](https://youtu.be/Fp4ip1Duu2s)  
+**Final Presentation & Demo Video:** [https://youtu.be/qlz9ma2XtBs](https://youtu.be/qlz9ma2XtBs)  
 **IEEE Conference Paper (PDF):** [SunSync_AI_Applications_Blog.pdf](SunSync_AI_Applications_Blog.pdf)  
 **Codebase Reference:** `main` (`de2eb5f`, November 28, 2026)
 
-[![SunSync-AI Final Presentation & Demo Video](https://img.youtube.com/vi/Fp4ip1Duu2s/hqdefault.jpg)](https://youtu.be/Fp4ip1Duu2s)
+[![SunSync-AI Final Presentation & Demo Video](https://img.youtube.com/vi/qlz9ma2XtBs/hqdefault.jpg)](https://youtu.be/qlz9ma2XtBs)
 
-*Watch the final SunSync-AI demonstration and presentation video on YouTube: [https://youtu.be/Fp4ip1Duu2s](https://youtu.be/Fp4ip1Duu2s)*
+*Watch the final SunSync-AI demonstration and presentation video on YouTube: [https://youtu.be/qlz9ma2XtBs](https://youtu.be/qlz9ma2XtBs)*
 
 ## Members
 

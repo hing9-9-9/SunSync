@@ -37,7 +37,7 @@ Places where daylight is welcome but direct sunlight should be avoided, such as 
 **Reports**
 - [Requirements report (PDF)](docs/reports/SunSync_Requirements.pdf): what the system must do (LaTeX source in `docs/reports/requirements`)
 - [Specification report (PDF)](docs/reports/SunSync_Specification.pdf): how the system is designed (LaTeX source in `docs/reports/specification`)
-- [AI & Applications final blog](docs/ai_applications/README.md) ([IEEE PDF](docs/ai_applications/SunSync_AI_Applications_Blog.pdf), [demo video](https://youtu.be/Fp4ip1Duu2s)): final project blog, paper PDF, and presentation video for ITE 351
+- [AI & Applications final blog](docs/ai_applications/README.md) ([IEEE PDF](docs/ai_applications/SunSync_AI_Applications_Blog.pdf), [demo video](https://youtu.be/qlz9ma2XtBs)): final project blog, paper PDF, and presentation video for ITE 351
 - Meeting notes: shared Google document (not in the repository)
 
 **Overview** (all documents by topic: [docs index](docs/README.md))

@@ -16,7 +16,7 @@ Documents are grouped by topic. Each feature folder (`fr01` to `fr06`) holds the
 | [`experiments/`](experiments/) | Results of the experiment scripts in `server/tools/ai_experiments/`, including the [FR-03 depthtest & Colab GPU benchmark](experiments/fr03_depthtest_experiment_report.md) and [Tier 1 + Tier 2 audit validation](experiments/tier12_audit_validation_report.md) |
 | [`examples/`](examples/) | Sample Scene, plan and measurement files that the tests and tools read |
 | [`reports/`](reports/) | Submitted course reports (PDF and LaTeX source) |
-| [`ai_applications/`](ai_applications/) | [AI & Applications final blog](ai_applications/README.md), [IEEE PDF](ai_applications/SunSync_AI_Applications_Blog.pdf), and [final video](https://youtu.be/Fp4ip1Duu2s) |
+| [`ai_applications/`](ai_applications/) | [AI & Applications final blog](ai_applications/README.md), [IEEE PDF](ai_applications/SunSync_AI_Applications_Blog.pdf), and [final video](https://youtu.be/qlz9ma2XtBs) |
 | `images/` | Images used by the README |
 
 Where to put a new document: a feature document goes into the folder of its FR number; deployment, login and database notes go into `ops/`; screen documents go into `ui/`. Do not put files directly into `docs/`.
