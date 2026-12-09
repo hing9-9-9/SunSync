@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import MobileEditorSheet from "./MobileEditorSheet";
 import MobileFurnitureList from "./MobileFurnitureList";
-import { WorkspaceNavigation, WorkspaceHome, WorkspaceCards } from "./WorkspaceDesign";
 import { FilmGrid, ShadingTimeControl, VirtualFilmControl } from "./ShadingPlan";
 import { SpaceMenu, SpaceMenuGlyph } from "./SpaceMenu";
 import { BUILD_LABEL } from "./buildLabel";
@@ -16,7 +15,6 @@ import {
   defaultShadingTime,
   grades,
   m2,
-  upsertSpace,
   resolveWindow,
   timeToMinute,
 } from "./model";
@@ -26,17 +24,12 @@ import type {
 import "./App.css";
 // Award design language for the phone screens; imported last so it settles ties with the base app styles.
 import "./AwardMobile.css";
-import {
-  getServerSpace,
-  userMessage,
-} from "./spaceApi";
 import { guideExtras, guideSteps } from "./guideContent";
 import { GradeList, GuideExtraIcon } from "./AwardSystem";
 import { GuideMethods } from "./GuideMethods";
 import { GuideIllustration } from "./MoodIcons";
 import {
   WebsiteHeader,
-  WebsiteHome,
   WebsiteGuide,
   WebsiteFooter,
 } from "./Website";
@@ -46,17 +39,16 @@ import { useSpaceApp, titles } from "./useSpaceApp";
 import { RegisterForm } from "./RegisterForm";
 import { InspectorFields } from "./InspectorFields";
 import { DialogBodies } from "./DialogBodies";
-import { ProcessingCard, QrWebGuide, TempDraftsSection } from "./SharedSections";
-import { Icon, Card, SyncBadge, SyncRetry } from "./ShellParts";
+import { ProcessingCard, TempDraftsSection } from "./SharedSections";
+import { Icon, Card, SyncRetry } from "./ShellParts";
 import { AuthAction, AuthLead } from "./AuthNotice";
 import { GoogleButton } from "./GoogleMark";
 import { HeadingSkeleton, SubtitleSkeleton, AppListSkeleton, AppDetailSkeleton, AppHomeSkeleton } from "./SpaceSkeleton";
 function MobileApp() {
   const [captureMarker, setCaptureMarker] = useState<CaptureMarker | null>(null);
   const [markerSizeOverride, setMarkerSizeOverride] = useState<{ sessionId: string; sideM: number }>();
-  const app = useSpaceApp();
+  const app = useSpaceApp("app");
   const {
-    isApp,
     measurementJobs,
     account,
     authStatus,
@@ -64,7 +56,6 @@ function MobileApp() {
     startLogin,
     spaces,
     spacesPending,
-    setSpaces,
     page,
     draft,
     selectedFurniture,
@@ -74,7 +65,6 @@ function MobileApp() {
     modal,
     setModal,
     error,
-    setError,
     setEditedDraftId,
     draftWarning,
     savedOverlapWarning,
@@ -194,11 +184,6 @@ function MobileApp() {
       return;
     }
     requireAccount(() => navigate("spaces"), "spaces");
-  }
-
-  function openWebsiteGuide(index: number | null) {
-    setGuideIndex(index);
-    navigate("guide");
   }
   // App home shows today's blocking window first, then whether the spaces are set up, then a short list.
   // 공간 추가 lives in the 공간 tab; the guide keeps a quiet shortcut under the list.
@@ -347,8 +332,7 @@ function MobileApp() {
                               <span className="status-pill todo">보호 설정 전</span>
                             )}
                             <small>보호 영역 {s.regions.filter((r) => r.grade !== "D").length}개</small>
-                            {!isApp && <SyncBadge space={s} />}
-                          </span>
+                                                      </span>
                         </span>
                         <span aria-hidden="true">›</span>
                       </button>
@@ -361,8 +345,7 @@ function MobileApp() {
                           && (hasStoredCapture(s.serverSceneId ?? s.id) || (draft?.id === s.id && draftPage.current === "capture"));
                         return <div className="space-measurement-status" role="status">
                           <span>{job.status === "completed" ? "측정 완료" : resumable ? "측정 진행 중" : "측정 대기"}</span>
-                          {isApp && job.status !== "completed" && <button type="button" className="primary" aria-label={`${s.name} ${resumable ? "촬영 이어하기" : "촬영 시작"}`} onClick={()=>{if(draft?.id === s.id && draftPage.current === "capture") setPage("capture"); else joinMeasurement(job);}}>{resumable ? "촬영 이어하기" : "촬영 시작"}</button>}
-                          {!isApp && job.status === "completed" && <button className="secondary" onClick={async()=>{ try { const saved=await getServerSpace(s.id);selectSpace(saved);setSpaces(current=>upsertSpace(current,saved)); }catch(e){setError(userMessage(e, "공간을 불러오지 못했습니다. 목록을 새로고침해 주세요."));} }}>도면 확인</button>}
+                          {job.status !== "completed" && <button type="button" className="primary" aria-label={`${s.name} ${resumable ? "촬영 이어하기" : "촬영 시작"}`} onClick={()=>{if(draft?.id === s.id && draftPage.current === "capture") setPage("capture"); else joinMeasurement(job);}}>{resumable ? "촬영 이어하기" : "촬영 시작"}</button>}
                         </div>;
                       })()}
                     </div>
@@ -372,21 +355,16 @@ function MobileApp() {
           ))}
         </div>
       )}
-      {!isApp && spaces.length > 0 && (
-        <button className="secondary add-space" onClick={begin}>
-          ＋ 공간 추가
-        </button>
-      )}
     </>
   );
-  // The app has no public pages; the web keeps home and guide open while the session is checked.
-  const checking = authStatus === "checking" && (isApp || !(page === "home" || page === "guide"));
+  // The app has no public pages.
+  const checking = authStatus === "checking";
   return (
     <>
       <div
         inert={saving || undefined}
         aria-busy={saving}
-        className={`app ${account && !isApp ? "rp-shell actual-workspace" : ""} ${isApp ? "mode-app award-mobile" : "mode-web"} page-${page} ${page === "more" ? "more-page" : ""} ${!account || checking ? "auth-page" : ""} ${actionBar || (isApp && page === "capture" && draft) ? "has-action-bar" : ""}`}
+        className={`app mode-app award-mobile page-${page} ${page === "more" ? "more-page" : ""} ${!account || checking ? "auth-page" : ""} ${actionBar || (page === "capture" && draft) ? "has-action-bar" : ""}`}
       >
         {account && (
           <button
@@ -397,8 +375,7 @@ function MobileApp() {
             본문으로 건너뛰기
           </button>
         )}
-        {account && !isApp && <WorkspaceNavigation page={page} account={account} count={spaces.length} online={serverState === "online"} navigate={navigate} onStart={begin} />}
-        {(!isApp || (account && !checking)) && (
+        {account && !checking && (
         <WebsiteHeader
           account={account}
           active={page}
@@ -411,19 +388,13 @@ function MobileApp() {
           onStart={() => requireAccount(begin, "spaces")}
         />
         )}
-        {page === "home" && !isApp && !account && (
-          <WebsiteHome
-            onGuide={openWebsiteGuide}
-            onStart={() => requireAccount(begin, "spaces")}
-          />
-        )}
-        {page === "guide" && (isApp ? !!account && !checking : true) && (
+        {page === "guide" && !!account && !checking && (
           <WebsiteGuide index={guideIndex} onIndex={setGuideIndex} />
         )}
         {checking ? (
           <main className="auth" aria-busy="true" />
         ) : !account ? (
-          <main className={`auth ${!isApp && (page === "home" || page === "guide") ? "landing-auth-hidden" : ""}`}>
+          <main className="auth">
             <div className="auth-brand">
               <Icon name="sun" />
               <span>SunSync</span>
@@ -523,17 +494,15 @@ function MobileApp() {
                   })}
                 </ol>
               )}
-              {/* The web editor's command bar carries the screen's h1. */}
-              {(isApp || (page !== "review" && page !== "protect")) && (
               <div className="page-heading">
                 <div>
-                  {isApp && page === "more" && moreView !== null && (
+                  {page === "more" && moreView !== null && (
                     <button className="back-button" onClick={closeMoreView}>
                       <svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>
                       더보기
                     </button>
                   )}
-                  {isApp && (page === "detail" || (draft && ["register", "review", "protect"].includes(page))) && (
+                  {(page === "detail" || (draft && ["register", "review", "protect"].includes(page))) && (
                     <button
                       className="back-button"
                       onClick={() =>
@@ -554,7 +523,7 @@ function MobileApp() {
                   {page === "detail" && spacesPending && <SubtitleSkeleton />}
                   {page === "detail" && active && <p className="page-subtitle">{active.building} {active.floor} </p>}
                 </div>
-                {(isApp ? page === "spaces" : ["home", "spaces"].includes(page)) && (
+                {page === "spaces" && (
                   <button
                     className="icon-button plus"
                     aria-label="공간 추가"
@@ -563,7 +532,7 @@ function MobileApp() {
                     ＋
                   </button>
                 )}
-                {isApp && page === "capture" && (
+                {page === "capture" && (
                   <button
                     type="button"
                     className="capture-help-button"
@@ -573,7 +542,7 @@ function MobileApp() {
                     ?
                   </button>
                 )}
-                {isApp && draft && (page === "review" || page === "protect") && (
+                {draft && (page === "review" || page === "protect") && (
                   <div className="heading-actions">
                     <button type="button" className="secondary" disabled={saving || !!draftWarning} onClick={save}>{saving ? "저장 중…" : "저장"}</button>
                     <SpaceMenu
@@ -592,13 +561,12 @@ function MobileApp() {
                       items={[
                         { label: "공간 정보 수정", icon: "info", onSelect: () => editSpace(active, "register") },
                         { label: "공간 삭제", icon: "trash", danger: true, onSelect: () => setModal("delete-space") },
-                        ...(isApp ? [{ label: "웹에서 크게 보기", icon: "external" as const, onSelect: () => { window.open(`${location.origin}/?mode=web#/detail/${active.id}`, "_blank", "noopener"); } }] : []),
+                        { label: "웹에서 크게 보기", icon: "external" as const, onSelect: () => { window.open(`${location.origin}/?mode=web#/detail/${active.id}`, "_blank", "noopener"); } },
                       ]}
                     />
                   </div>
                 )}
               </div>
-              )}
               {storageError && (
                 <p className="error" role="alert">
                   저장 공간을 사용할 수 없습니다. 변경 내용이 새로고침 후 사라질
@@ -618,44 +586,16 @@ function MobileApp() {
                   </button>
                 </div>
               )}
-              {page === "home" && !isApp && account && <WorkspaceHome loading={spacesPending} spaces={spaces} selectSpace={selectSpace} navigate={navigate} onStart={begin} />}
-              {(page === "spaces" || (isApp && page === "home")) && (
+              {(page === "spaces" || page === "home") && (
                 <div className="list-content">
-                  {page === "home" && isApp && (spacesPending ? <AppHomeSkeleton /> : (homeDashboard ?? spaceList))}
-                  {page === "home" && !isApp && (
-                    <>
-                      {/* Summary strip (one card, three figures), then the list it summarises. */}
-                      <section className="app-summary" aria-label="내 공간 요약">
-                        <div>
-                          <strong>{spaces.length}</strong>
-                          <span>등록한 공간</span>
-                        </div>
-                        <div>
-                          <strong>
-                            {spaces.reduce((n, s) => n + s.regions.filter((r) => r.grade !== "D").length, 0)}
-                          </strong>
-                          <span>보호 영역</span>
-                        </div>
-                        <div>
-                          <strong>
-                            {spaces.filter((s) => !s.regions.some((r) => r.grade !== "D")).length}
-                          </strong>
-                          <span>설정 전 공간</span>
-                        </div>
-                      </section>
-                      <h2 className="section-label">내 공간</h2>
-                    </>
-                  )}
-
+                  {page === "home" && (spacesPending ? <AppHomeSkeleton /> : (homeDashboard ?? spaceList))}
                   {/* App home stays quiet while the server is fine; the status shows when it needs attention. */}
-                  {(!isApp || serverState !== "online") && !(serverState === "loading" && spacesPending) && (
+                  {serverState !== "online" && !(serverState === "loading" && spacesPending) && (
                   <div className="server-sync-row" data-state={serverState}>
                     <span>
                       {serverState === "loading"
                         ? "저장한 공간 불러오는 중…"
-                        : serverState === "online"
-                          ? "서버 연결됨"
-                          : "서버에 연결되지 않음"}
+                        : "서버에 연결되지 않음"}
                     </span>
                     <button
                       className="text-button"
@@ -671,7 +611,7 @@ function MobileApp() {
                       {serverError} 기존 브라우저 자료는 유지됩니다.
                     </p>
                   )}
-                  {!isApp ? <WorkspaceCards loading={spacesPending} spaces={spaces} selectSpace={selectSpace} onStart={begin} onEdit={(s, at) => editSpace(s, at)} onDelete={(s) => { setActiveId(s.id); setModal("delete-space"); }} /> : page === "home" ? null : spaceList}
+                  {page === "home" ? null : spaceList}
                   {page === "spaces" && tempDrafts.length > 0 && <TempDraftsSection app={app} />}
                   {unavailable.length > 0 && (
                     <section className="external-spaces">
@@ -691,8 +631,7 @@ function MobileApp() {
                 </div>
               )}
               {page === "register" && draft && <RegisterForm app={app} split={false} />}
-              {page === "capture" && draft && !isApp && <QrWebGuide app={app} />}
-              {page === "capture" && draft && isApp && (
+              {page === "capture" && draft && (
                 <div className="capture-layout">
                   <div>
                     <div className="capture-intro">
@@ -743,26 +682,6 @@ function MobileApp() {
               {page === "processing" && <ProcessingCard app={app} />}
               {(page === "review" || page === "protect") && draft && (
                 <>
-                  {!isApp && <div className="editor-command-bar">
-                    <div>
-                      <h1>{draft.name || "새 공간"}</h1>
-                    </div>
-                    <div className="editor-command-actions">
-                      <button
-                        className="primary"
-                        disabled={saving || !!draftWarning}
-                        onClick={save}
-                      >
-                        {saving ? "저장 중…" : "저장"}
-                      </button>
-                      <button
-                        className="secondary"
-                        onClick={() => navigate(spaces.some((s) => s.id === draft.id) ? "detail" : "spaces")}
-                      >
-                        닫기
-                      </button>
-                    </div>
-                  </div>}
                   {!draft.serverRevision && <p className="step-label editor-step-label">
                     {page === "review"
                       ? "3/3단계, 가구 위치와 치수 확인"
@@ -1103,7 +1022,7 @@ function MobileApp() {
             </nav>
           </>
         )}
-        {(!isApp || (account && !checking)) && <WebsiteFooter />}
+        {account && !checking && <WebsiteFooter />}
         <dialog
           ref={modalRef}
           tabIndex={-1}

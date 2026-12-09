@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 // Styles load in one fixed order for both layouts (the cascade depends on it), so they stay out of the lazy chunks.
 import "./palette.css";
@@ -41,9 +41,27 @@ const App = lazy(() => import("./App.tsx"));
 const MobileApp = lazy(() => import("./MobileApp.tsx"));
 
 const mode = new URLSearchParams(location.search).get("mode");
-const mobile = mode === "app" || (mode !== "web" && matchMedia("(max-width: 760px)").matches);
+const narrow = matchMedia("(max-width: 760px)");
+
+// The layout follows the window width while the page is open, so a window that starts narrow and is widened later
+// gets the web layout instead of the app layout stretched wide. A touch device keeps its layout (rotating a phone must not drop a capture).
+function Root() {
+  const fixed = mode === "app" || mode === "web";
+  const [mobile, setMobile] = useState(() => mode === "app" || (mode !== "web" && narrow.matches));
+  useEffect(() => {
+    if (fixed) return;
+    const update = () => {
+      if (matchMedia("(pointer: coarse)").matches) return;
+      setMobile(narrow.matches);
+    };
+    narrow.addEventListener("change", update);
+    return () => narrow.removeEventListener("change", update);
+  }, [fixed]);
+  return mobile ? <MobileApp /> : <App />;
+}
+
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><Suspense fallback={null}>{mobile ? <MobileApp /> : <App />}</Suspense></StrictMode>,
+  <StrictMode><Suspense fallback={null}><Root /></Suspense></StrictMode>,
 );
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) registerServiceWorker();
