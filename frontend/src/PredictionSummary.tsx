@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { NowcastComparisonResponse, SunpathPrediction } from "./spaceApi.ts";
 import { buildDemoNowcastComparison, fetchNowcastComparison } from "./spaceApi.ts";
 import { regionOwners } from "./model.ts";
+import { sunDownThrough } from "./floorSun.ts";
 import type { Space } from "./model.ts";
 import NowcastComparisonChart from "./NowcastComparisonChart.tsx";
 import { nowcastSourceNote } from "./nowcastSource.ts";
@@ -71,6 +72,9 @@ export default function PredictionSummary({
 
   const comparison = serverComparison;
   const sourceNote = comparison ? nowcastSourceNote(comparison) : null;
+  // No values after sunset is expected (the chart says "almost 0"), so the "failed to receive" warning is only for daytime.
+  const sunDown = !!comparison && sunDownThrough(space.site!, comparison.prediction_origin, 60);
+  const noValues = !!comparison && comparison.points.every((p) => p.dni_W_m2 === null && p.open_meteo_dni_W_m2 === null);
   const owners = result ? regionOwners(space, result.regions.length) ?? result.regions.map((_, i) => i) : [];
 
   // The natural-language summary deliberately ignores sub-30-minute gaps; the bar below does not.
@@ -80,7 +84,7 @@ export default function PredictionSummary({
   return (
     <div className="forecast-panel">
       {comparison && <NowcastComparisonChart data={comparison} timeZone={space.site!.timezone} />}
-      {sourceNote?.tone === "warning" && <p role="note" className="forecast-note">{sourceNote.text}</p>}
+      {sourceNote?.tone === "warning" && !(sunDown && noValues) && <p role="note" className="forecast-note">{sourceNote.text}</p>}
       {provenanceMessage && <p role="note" className="forecast-note">{provenanceMessage}</p>}
       {provenance.length > 0 && <div className="forecast-provenance" aria-label="시간대별 날씨 예보 적용 상태">
         <div className="forecast-provenance-bar" aria-hidden="true">
