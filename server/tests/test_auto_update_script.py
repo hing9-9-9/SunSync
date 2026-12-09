@@ -149,3 +149,13 @@ def test_a_failed_commit_is_not_tried_again_until_main_changes(server):
 @pytest.mark.parametrize("name", ["auto-update.sh", "update.sh", "backup.sh", "install-units.sh"])
 def test_scripts_have_valid_bash_syntax(name):
     subprocess.run(["bash", "-n", str(DEPLOY / name)], check=True)
+
+
+def test_a_recent_backup_is_not_repeated_for_the_next_deployment(server):
+    server.switch.touch()
+    backups = server.state / "backups"
+    backups.mkdir()
+    (backups / "sunsync-20261209T000009Z.db").write_text("x")
+    result = server.run()
+    assert result.returncode == 0
+    assert server.calls() == ["update"]
