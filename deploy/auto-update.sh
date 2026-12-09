@@ -19,8 +19,15 @@ TARGET=$(git rev-parse origin/main)
 [ "$TARGET" = "$(cat "$STATE/failed-commit" 2>/dev/null || true)" ] && exit 0
 
 echo "Deploying $TARGET"
-# The backup keeps the 14 newest copies, so it is taken only when a deployment really starts.
-systemctl start sunsync-backup.service
+# A backup is taken only when a deployment really starts, and not again within
+# SUNSYNC_BACKUP_MIN_AGE_MINUTES of the newest copy (retries must not pile up copies).
+BACKUPS=${SUNSYNC_BACKUP_DIR:-$STATE/backups}
+MIN_AGE=${SUNSYNC_BACKUP_MIN_AGE_MINUTES:-360}
+if [ -z "$(find "$BACKUPS" -maxdepth 1 -name 'sunsync-*.db' -mmin "-$MIN_AGE" 2>/dev/null)" ]; then
+  systemctl start sunsync-backup.service
+else
+  echo "A backup newer than $MIN_AGE minutes exists; not taking another one"
+fi
 if "$UPDATE"; then
   rm -f "$STATE/failed-commit"
 else

@@ -21,10 +21,22 @@ from engine.vision_ai.protocols import (
 
 def _identity_T() -> list[float]:
     return [
-        1.0, 0.0, 0.0, 1.5,
-        0.0, 0.0, 1.0, 0.0,
-        0.0, -1.0, 0.0, 1.5,
-        0.0, 0.0, 0.0, 1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.5,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        1.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
     ]
 
 
@@ -51,7 +63,9 @@ class _SpyDepth:
     def __init__(self, events: list[str]) -> None:
         self.events = events
 
-    def estimate_relative_depth(self, image_rgb: np.ndarray | None, width: int, height: int) -> np.ndarray:
+    def estimate_relative_depth(
+        self, image_rgb: np.ndarray | None, width: int, height: int
+    ) -> np.ndarray:
         self.events.append("depth")
         return np.full((height, width), 2.0, dtype=np.float32)
 
@@ -62,6 +76,7 @@ class _SpyDepth:
 def _make_request() -> VisionFurnitureEstimateRequest:
     import base64
     import io
+
     from PIL import Image
 
     buf = io.BytesIO()
@@ -119,7 +134,24 @@ def test_low_ram_mode_unloads_detector_before_depth(monkeypatch) -> None:
         room_id="r1",
         room_floor_vertices=[(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)],
         room_height_m=2.5,
-        T_ENU_marker=[1.0, 0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.5, 0.0, 0.0, 0.0, 1.0],
+        T_ENU_marker=[
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.5,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+        ],
         request=_make_request(),
         observation_id="obs_1",
         image_rgb=img,
@@ -133,7 +165,24 @@ def test_low_ram_mode_unloads_detector_before_depth(monkeypatch) -> None:
         room_id="r1",
         room_floor_vertices=[(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)],
         room_height_m=2.5,
-        T_ENU_marker=[1.0, 0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.5, 0.0, 0.0, 0.0, 1.0],
+        T_ENU_marker=[
+            1.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.5,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+        ],
         request=_make_request(),
         observation_id="obs_2",
         image_rgb=img,
