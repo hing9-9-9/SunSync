@@ -62,6 +62,7 @@ class _SpyDepth:
 def _make_request() -> VisionFurnitureEstimateRequest:
     import base64
     import io
+
     from PIL import Image
 
     buf = io.BytesIO()
