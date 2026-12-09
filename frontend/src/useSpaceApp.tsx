@@ -98,7 +98,8 @@ const withWindowPosition = (s: Space): Space =>
   s.windowDimensions ? { ...s, windowDimensions: resolveWindow(s) ?? s.windowDimensions } : s;
 
 // State, persistence and server sync shared by the web (App) and mobile (MobileApp) shells.
-export function useSpaceApp() {
+/** `layout` "app" pins the phone layout; otherwise the layout follows the URL mode and the window width. */
+export function useSpaceApp(layout?: "app") {
   const [initial] = useState(() => {
     // ?example=editor: a local sample space that never reads or writes server data.
     if (editorExample) return exampleState();
@@ -144,6 +145,7 @@ export function useSpaceApp() {
   });
   const [isApp, setIsApp] = useState(
     () =>
+      layout === "app" ||
       new URLSearchParams(location.search).get("mode") === "app" ||
       (new URLSearchParams(location.search).get("mode") !== "web" &&
         matchMedia("(max-width: 760px)").matches),
@@ -315,6 +317,7 @@ export function useSpaceApp() {
     };
   }, [authStatus]);
   useEffect(() => {
+    if (layout === "app") return;
     const media = matchMedia("(max-width: 760px)");
     const update = () => {
       const mode = new URLSearchParams(location.search).get("mode");
